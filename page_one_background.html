@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设立背景 - 示范的力量</title>
+    <meta name="robots" content="noindex, nofollow">
+    <!-- ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #b71c1c; --primary-dark: #8b0000; --gold: #d4a840;
+            --bg-light: #fdf7f7; --text-dark: #2c2c2c; --text-gray: #666; --white: #fff;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06); --shadow-md: 0 6px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 12px 36px rgba(0,0,0,0.15); --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+            color: var(--text-dark); background: var(--bg-light); line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-user-select: none; user-select: none;
+        }
+        /* 蜜罐链接：不可见 */
+        .honeypot { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; overflow: hidden; }
+
+        .top-bar { background: #1a1a1a; color: #ccc; font-size: 0.82rem; padding: 6px 0; position: relative; z-index: 1001; }
+        .top-bar .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-bar .top-links { display: flex; align-items: center; gap: 1rem; }
+        .top-bar a { color: #ccc; text-decoration: none; transition: color 0.2s; cursor: pointer; }
+        .top-bar a:hover { color: #fff; }
+
+        /* 语言下拉菜单 */
+        .lang-dropdown { position: relative; display: inline-block; }
+        .lang-dropdown .lang-trigger { cursor: pointer; color: #ccc; transition: color 0.2s; user-select: none; }
+        .lang-dropdown .lang-trigger:hover { color: #fff; }
+        .lang-dropdown .lang-menu { position: absolute; top: 100%; right: 0; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); min-width: 140px; overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(8px); transition: all 0.25s ease; z-index: 2000; }
+        .lang-dropdown .lang-menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .lang-dropdown .lang-menu a { display: block; padding: 0.7rem 1.2rem; color: #333; text-decoration: none; font-size: 0.9rem; transition: background 0.2s; }
+        .lang-dropdown .lang-menu a:hover { background: #f5f0f0; color: var(--primary); }
+
+        .hero-header { background: var(--primary); padding: 0 1.5rem; position: relative; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .hero-header .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 100px; }
+        .header-logos { display: flex; align-items: center; gap: 0.8rem; flex-shrink: 0; }
+        .header-logos img { height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        .hero-header h1 { font-family: "STXingkai","华文行楷","KaiTi","楷体",serif; font-weight: 700; font-size: clamp(1.4rem,3.5vw,2.4rem); color: #fff; text-align: center; line-height: 1.4; letter-spacing: 0.04em; text-shadow: 2px 2px 6px rgba(0,0,0,0.3),0 0 12px rgba(255,215,0,0.4); }
+        .mao-font { font-size: 1.2em; font-weight: 800; letter-spacing: 0.08em; text-shadow: 2px 2px 6px rgba(0,0,0,0.35),0 0 16px rgba(255,215,0,0.55); }
+
+        .main-nav { background: #fff; border-bottom: 2px solid #f0e0e0; position: sticky; top: 0; z-index: 999; box-shadow: var(--shadow-sm); }
+        .main-nav .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+        .main-nav a { display: block; padding: 1rem 1.8rem; text-decoration: none; color: var(--text-dark); font-weight: 600; font-size: 1rem; letter-spacing: 0.03em; transition: var(--transition); position: relative; white-space: nowrap; }
+        .main-nav a::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; transition: width 0.3s; }
+        .main-nav a:hover, .main-nav a.active { color: var(--primary); }
+        .main-nav a:hover::after, .main-nav a.active::after { width: 60%; }
+
+        .page-banner {
+            height: 30vh; min-height: 200px;
+            background: linear-gradient(135deg, #b71c1c 0%, #8b0000 100%);
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .page-banner::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+        .page-banner .banner-title { position: relative; z-index: 1; color: #fff; font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.5); text-align: center; padding: 0 1rem; }
+
+        .content-area { max-width: 1000px; margin: 0 auto; padding: 3rem 1.5rem; }
+        .content-card { background: #fff; border-radius: var(--radius); padding: 2.5rem; margin-bottom: 2rem; box-shadow: var(--shadow-sm); border: 1px solid #f5e5e5; }
+        .content-card h2 { color: var(--primary); font-size: 1.6rem; margin-bottom: 1.2rem; border-left: 5px solid var(--primary); padding-left: 1rem; }
+        .content-card h3 { color: var(--text-dark); font-size: 1.2rem; margin: 1.5rem 0 0.8rem; }
+        .content-card p { color: var(--text-gray); line-height: 1.9; margin-bottom: 1rem; font-size: 0.98rem; }
+        .content-card ul { padding-left: 1.5rem; color: var(--text-gray); margin-bottom: 1rem; }
+        .content-card ul li { margin-bottom: 0.5rem; }
+        .highlight-num { color: var(--primary); font-weight: 700; }
+        .back-link { display: inline-block; margin-top: 1rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+        .back-link:hover { text-decoration: underline; }
+        .image-row { display: flex; gap: 1rem; margin: 1.5rem 0; flex-wrap: wrap; }
+        .image-row img { flex: 1; min-width: 200px; border-radius: 8px; object-fit: cover; height: 200px; box-shadow: var(--shadow-sm); }
+
+        .footer { background: #1a1a1a; color: #aaa; padding: 2rem 0 1.5rem; font-size: 0.88rem; margin-top: 2rem; }
+        .footer .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+        .footer a { color: #ccc; text-decoration: none; transition: color 0.2s; }
+        .footer a:hover { color: #fff; }
+        .footer .footer-logos img { height: 36px; opacity: 0.7; }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid #333; color: #777; font-size: 0.8rem; max-width: 1300px; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+
+        .back-to-top {
+            position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px;
+            background: var(--primary); color: #fff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            z-index: 999; opacity: 0; visibility: hidden; transition: var(--transition);
+            box-shadow: var(--shadow-md); font-size: 1.3rem;
+        }
+        .back-to-top.show { opacity: 1; visibility: visible; }
+
+        .map-container { max-width: 900px; margin: 2rem auto; background: #fff; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .map-container h3 { text-align: center; color: #b71c1c; margin-bottom: 1rem; }
+        #chinaMap { width: 100%; height: 600px; }
+        .map-note { text-align: center; color: #999; font-size: 0.75rem; margin-top: 0.5rem; }
+
+        @media (max-width: 768px) {
+            .hero-header .w90 { flex-wrap: wrap; min-height: auto; padding: 1rem 0; }
+            .main-nav a { padding: 0.8rem 1rem; font-size: 0.9rem; }
+            .content-card { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 蜜罐链接（反爬虫） -->
+    <a class="honeypot" href="/trap" tabindex="-1">隐藏链接</a>
+
+    <div class="top-bar">
+        <div class="w90">
+            <span id="currentDate"></span>
+            <div class="top-links">
+                <!-- 多语言下拉菜单 -->
+                <div class="lang-dropdown" id="langDropdown">
+                    <span class="lang-trigger" id="langTrigger">更多语言</span>
+                    <div class="lang-menu" id="langMenu">
+                        <a href="#" data-lang="en">English</a>
+                        <a href="#" data-lang="ko">한국어</a>
+                        <a href="#" data-lang="ru">русский язык</a>
+                    </div>
+                </div>
+                <a href="#">联系我们</a>
+                <a href="#">网站地图</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="hero-header">
+        <div class="w90">
+            <div class="header-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+            <h1><span class="mao-font">示范的力量</span>——从全国488个民族团结示范区看中华民族共同体发展</h1>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="w90">
+            <a href="index.html">首页</a>
+            <a href="page_one_background.html" class="active">设立背景</a>
+            <a href="page_two_law.html">法律法规</a>
+            <a href="page_three_data.html">数据清单</a>
+            <a href="page_four_news.html">相关新闻</a>
+            <a href="index.html#links">友情链接</a>
+        </div>
+    </nav>
+
+    <div class="page-banner">
+        <div class="banner-title">新时代民族团结进步创建</div>
+    </div>
+
+    <div class="content-area">
+        <div class="content-card">
+            <h2>政策背景</h2>
+            <p>民族团结进步创建是党和国家加强和改进民族工作的重要举措。党的十八大以来，以习近平同志为核心的党中央高度重视民族工作，创造性提出"铸牢中华民族共同体意识"这一重大论断，为新时代民族工作指明了方向。</p>
+            <p>2019年，中共中央办公厅、国务院办公厅印发《关于全面深入持久开展民族团结进步创建工作铸牢中华民族共同体意识的意见》，明确提出要"深化民族团结进步宣传教育，促进各民族交往交流交融，提升民族团结进步创建工作水平"。</p>
+        </div>
+
+        <div class="content-card">
+            <h2>历史沿革</h2>
+            <p>我国的民族团结进步创建活动始于上世纪50年代。经过几十年的发展，特别是改革开放后，创建活动逐步制度化、规范化。</p>
+            <ul>
+                <li><strong>1988年</strong>：国务院首次召开全国民族团结进步表彰大会。</li>
+                <li><strong>2005年</strong>：创建活动正式纳入国家民族工作部署。</li>
+                <li><strong>2010年</strong>：启动"民族团结进步创建示范点"建设。</li>
+                <li><strong>2019年至今</strong>：累计命名<span class="highlight-num">488个</span>示范区。</li>
+            </ul>
+        </div>
+
+        <div class="content-card">
+            <h2>示范区分布与类型</h2>
+            <p>覆盖31个省（自治区、直辖市），涵盖社区、乡镇、学校、企业、连队、宗教活动场所等类型。</p>
+            <div class="image-row">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI2VlZTUiLz48L3N2Zz4=" alt="社区团结活动">
+                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI2VlZTUiLz48L3N2Zz4=" alt="校园民族团结教育">
+            </div>
+            <p>社区类型<span class="highlight-num">156个</span>，学校类型<span class="highlight-num">97个</span>，乡镇类型<span class="highlight-num">89个</span>，其他合计<span class="highlight-num">146个</span>。</p>
+        </div>
+
+        <div class="content-card">
+            <h2>各省示范区分布地图</h2>
+            <p>鼠标悬停省份查看第十二批示范区数量（基于国家民委公开数据）。</p>
+            <div class="map-container">
+                <h3>民族团结进步示范区各省数量分布</h3>
+                <div id="chinaMap"></div>
+                <p class="map-note">数据来源：国家民委第十二批全国民族团结进步示范区示范单位名单（香港特别行政区、澳门特别行政区及台湾省信息暂缺）</p>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h2>创建成效与意义</h2>
+            <ul>
+                <li><strong>中华民族共同体意识显著增强</strong></li>
+                <li><strong>民族团结进步事业蓬勃发展</strong></li>
+                <li><strong>经济社会发展水平稳步提升</strong></li>
+                <li><strong>提供"中国经验"</strong></li>
+            </ul>
+            <a href="index.html#background" class="back-link">← 返回主界面</a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="w90">
+            <div>
+                <p><strong>示范的力量——从488个民族团结示范区看中华民族共同体发展</strong></p>
+                <p>第十一届数据新闻大赛参赛作品 | 中北大学常文泽团队</p>
+                <p>指导教师：任占文 | 团队成员：常文泽、杨明帆、郭博文</p>
+            </div>
+            <div class="footer-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 仅供学术交流使用，非商业用途</p>
+        </div>
+    </footer>
+
+    <div class="back-to-top" id="backToTop">▲</div>
+
+    <script>
+        // ==================== 反爬虫检测 ====================
+        (function antiBot() {
+            if (navigator.webdriver || (navigator.plugins && navigator.plugins.length === 0 && navigator.mimeTypes && navigator.mimeTypes.length === 0)) {
+                document.body.innerHTML = '<div style="text-align:center;padding:100px;color:#b71c1c;"><h2>访问异常</h2><p>请使用正常的浏览器访问本页面。</p></div>';
+                throw new Error('Bot detected');
+            }
+            const honeypot = document.querySelector('.honeypot');
+            if (honeypot) {
+                honeypot.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.body.innerHTML = '<div style="text-align:center;padding:100px;color:#b71c1c;"><h2>非法访问</h2><p>您的行为已被记录。</p></div>';
+                });
+            }
+            // 可选：禁止右键菜单
+            document.addEventListener('contextmenu', function(e) {
+                // e.preventDefault();
+            });
+        })();
+
+        // ==================== 日期与星期 ====================
+        (function() {
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) {
+                const d = new Date();
+                const weekdays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+                dateEl.textContent = `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 ${weekdays[d.getDay()]}`;
+            }
+        })();
+
+        // ==================== 回到顶部 ====================
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            backToTop.classList.toggle('show', window.pageYOffset > 300);
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ==================== 多语言翻译 ====================
+        const langTrigger = document.getElementById('langTrigger');
+        const langMenu = document.getElementById('langMenu');
+        const langDropdown = document.getElementById('langDropdown');
+        langTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            langMenu.classList.toggle('active');
+        });
+        document.addEventListener('click', function(e) {
+            if (!langDropdown.contains(e.target)) {
+                langMenu.classList.remove('active');
+            }
+        });
+        document.querySelectorAll('#langMenu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const lang = this.getAttribute('data-lang');
+                const currentUrl = encodeURIComponent(window.location.href);
+                const baiduTranslateUrl = `https://fanyi.baidu.com/transpage?query=${currentUrl}&from=zh&to=${lang}&source=url&render=1`;
+                window.open(baiduTranslateUrl, '_blank');
+            });
+        });
+
+        // ==================== 中国地图 ====================
+        (function() {
+            var mapContainer = document.getElementById('chinaMap');
+            if (!mapContainer || typeof echarts === 'undefined') {
+                if (mapContainer) {
+                    mapContainer.innerHTML = '<p style="text-align:center;color:#999;padding:3rem;">地图组件加载失败，请检查网络连接。</p>';
+                }
+                return;
+            }
+
+            fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
+                .then(response => {
+                    if (!response.ok) throw new Error('网络响应不正常');
+                    return response.json();
+                })
+                .then(geoJson => {
+                    echarts.registerMap('china', geoJson);
+                    var provinceData = {
+                        '北京市': 10, '天津市': 7, '河北省': 14, '山西省': 5,
+                        '内蒙古自治区': 22, '辽宁省': 9, '吉林省': 7, '黑龙江省': 10,
+                        '上海市': 8, '江苏省': 13, '浙江省': 17, '安徽省': 5,
+                        '福建省': 8, '江西省': 6, '山东省': 14, '河南省': 9,
+                        '湖北省': 14, '湖南省': 13, '广东省': 9, '广西壮族自治区': 12,
+                        '海南省': 4, '重庆市': 8, '四川省': 15, '贵州省': 11,
+                        '云南省': 18, '西藏自治区': 6, '陕西省': 7, '甘肃省': 9,
+                        '青海省': 5, '宁夏回族自治区': 4, '新疆维吾尔自治区': 16
+                    };
+                    var data = [];
+                    for (var province in provinceData) {
+                        data.push({ name: province, value: provinceData[province] });
+                    }
+                    var option = {
+                        tooltip: { trigger: 'item', formatter: '{b}<br/>示范区数量：{c}个' },
+                        visualMap: {
+                            min: 0, max: 25, left: 'left', top: 'bottom',
+                            text: ['高', '低'], calculable: true,
+                            inRange: { color: ['#fff5f5', '#ffcdd2', '#ef9a9a', '#e57373', '#ef5350', '#f44336', '#d32f2f', '#b71c1c'] }
+                        },
+                        series: [{
+                            name: '示范区数量', type: 'map', map: 'china', roam: false,
+                            label: { show: true, fontSize: 10 },
+                            emphasis: {
+                                label: { show: true, fontSize: 12, fontWeight: 'bold' },
+                                itemStyle: { areaColor: '#ffd54f', shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.3)' }
+                            },
+                            data: data
+                        }]
+                    };
+                    var chart = echarts.init(mapContainer);
+                    chart.setOption(option);
+                    window.addEventListener('resize', function() { chart.resize(); });
+                })
+                .catch(error => {
+                    console.error('地图数据加载失败:', error);
+                    mapContainer.innerHTML = '<p style="text-align:center;color:#999;padding:3rem;">地图数据加载失败，请稍后重试。</p>';
+                });
+        })();
+    </script>
+</body>
+</html>

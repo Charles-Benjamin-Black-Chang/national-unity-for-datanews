@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法律法规 - 示范的力量</title>
+    <meta name="robots" content="noindex, nofollow">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #b71c1c; --primary-dark: #8b0000; --gold: #d4a840;
+            --bg-light: #fdf7f7; --text-dark: #2c2c2c; --text-gray: #666; --white: #fff;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06); --shadow-md: 0 6px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 12px 36px rgba(0,0,0,0.15); --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+            color: var(--text-dark); background: var(--bg-light); line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-user-select: none; user-select: none;
+        }
+        .honeypot { position: absolute; left: -9999px; opacity: 0; height: 0; width: 0; overflow: hidden; }
+
+        .top-bar { background: #1a1a1a; color: #ccc; font-size: 0.82rem; padding: 6px 0; position: relative; z-index: 1001; }
+        .top-bar .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-bar .top-links { display: flex; align-items: center; gap: 1rem; }
+        .top-bar a { color: #ccc; text-decoration: none; transition: color 0.2s; cursor: pointer; }
+        .top-bar a:hover { color: #fff; }
+
+        .lang-dropdown { position: relative; display: inline-block; }
+        .lang-dropdown .lang-trigger { cursor: pointer; color: #ccc; transition: color 0.2s; user-select: none; }
+        .lang-dropdown .lang-trigger:hover { color: #fff; }
+        .lang-dropdown .lang-menu { position: absolute; top: 100%; right: 0; background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.15); min-width: 140px; overflow: hidden; opacity: 0; visibility: hidden; transform: translateY(8px); transition: all 0.25s ease; z-index: 2000; }
+        .lang-dropdown .lang-menu.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .lang-dropdown .lang-menu a { display: block; padding: 0.7rem 1.2rem; color: #333; text-decoration: none; font-size: 0.9rem; transition: background 0.2s; }
+        .lang-dropdown .lang-menu a:hover { background: #f5f0f0; color: var(--primary); }
+
+        .hero-header { background: var(--primary); padding: 0 1.5rem; position: relative; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .hero-header .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 100px; }
+        .header-logos { display: flex; align-items: center; gap: 0.8rem; flex-shrink: 0; }
+        .header-logos img { height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        .hero-header h1 { font-family: "STXingkai","华文行楷","KaiTi","楷体",serif; font-weight: 700; font-size: clamp(1.4rem,3.5vw,2.4rem); color: #fff; text-align: center; line-height: 1.4; letter-spacing: 0.04em; text-shadow: 2px 2px 6px rgba(0,0,0,0.3),0 0 12px rgba(255,215,0,0.4); }
+        .mao-font { font-size: 1.2em; font-weight: 800; letter-spacing: 0.08em; text-shadow: 2px 2px 6px rgba(0,0,0,0.35),0 0 16px rgba(255,215,0,0.55); }
+
+        .main-nav { background: #fff; border-bottom: 2px solid #f0e0e0; position: sticky; top: 0; z-index: 999; box-shadow: var(--shadow-sm); }
+        .main-nav .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+        .main-nav a { display: block; padding: 1rem 1.8rem; text-decoration: none; color: var(--text-dark); font-weight: 600; font-size: 1rem; letter-spacing: 0.03em; transition: var(--transition); position: relative; white-space: nowrap; }
+        .main-nav a::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; transition: width 0.3s; }
+        .main-nav a:hover, .main-nav a.active { color: var(--primary); }
+        .main-nav a:hover::after, .main-nav a.active::after { width: 60%; }
+
+        .page-banner {
+            height: 25vh; min-height: 180px;
+            background: linear-gradient(135deg, #b71c1c 0%, #8b0000 100%);
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .page-banner::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.4); }
+        .page-banner .banner-title { position: relative; z-index: 1; color: #fff; font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.5); text-align: center; padding: 0 1rem; }
+
+        .main-area { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; display: flex; gap: 2rem; }
+        /* 侧边栏 */
+        .sidebar { width: 240px; flex-shrink: 0; }
+        .sidebar-card {
+            background: #fff; border-radius: var(--radius); padding: 1.5rem;
+            box-shadow: var(--shadow-sm); border: 1px solid #f5e5e5;
+            position: sticky; top: 80px;
+        }
+        .sidebar-card h3 {
+            color: var(--primary); font-size: 1.1rem; margin-bottom: 1rem;
+            padding-bottom: 0.8rem; border-bottom: 2px solid #f0e0e0; text-align: center;
+        }
+        .sidebar-card a {
+            display: block; padding: 0.7rem 1rem; text-decoration: none;
+            color: var(--text-dark); font-weight: 600; font-size: 0.9rem;
+            border-radius: 8px; transition: var(--transition); margin-bottom: 0.3rem;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-card a:hover, .sidebar-card a.active {
+            background: var(--primary); color: #fff; border-left-color: var(--gold);
+        }
+
+        /* 主内容 */
+        .content { flex: 1; }
+        .feature-card, .content-card {
+            background: #fff; border-radius: var(--radius); padding: 2.5rem;
+            margin-bottom: 2rem; box-shadow: var(--shadow-sm); border: 1px solid #f5e5e5;
+            scroll-margin-top: 100px; /* 修正滚动定位偏移，确保标题完整显示 */
+        }
+        .feature-card {
+            border-left: 6px solid var(--primary);
+            position: relative; overflow: hidden;
+        }
+        .feature-card::before {
+            content: '★ 重点立法';
+            position: absolute; top: 20px; right: 20px;
+            background: var(--primary); color: #fff;
+            padding: 0.3rem 1rem; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em;
+        }
+        .feature-card h2 { color: var(--primary); font-size: 1.8rem; margin-bottom: 1.2rem; padding-right: 100px; }
+        .feature-card h3 { color: var(--text-dark); font-size: 1.2rem; margin: 1.5rem 0 0.8rem; }
+        .feature-card p, .content-card p { color: var(--text-gray); line-height: 1.9; margin-bottom: 1rem; font-size: 0.98rem; }
+        .feature-card ul, .content-card ul { padding-left: 1.5rem; color: var(--text-gray); margin-bottom: 1rem; }
+        .feature-card ul li, .content-card ul li { margin-bottom: 0.5rem; }
+        .content-card h2 { color: var(--primary); font-size: 1.6rem; margin-bottom: 1.2rem; border-left: 5px solid var(--primary); padding-left: 1rem; }
+        .content-card h3 { color: var(--text-dark); font-size: 1.2rem; margin: 1.5rem 0 0.8rem; }
+        .card-links { display: flex; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
+        .back-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .back-link:hover { text-decoration: underline; }
+        .law-link {
+            color: var(--primary-dark); text-decoration: none; font-weight: 600;
+            border: 1px solid var(--primary-dark); padding: 0.3rem 1rem; border-radius: 6px;
+            transition: var(--transition); font-size: 0.9rem;
+        }
+        .law-link:hover { background: var(--primary-dark); color: #fff; }
+
+        .footer { background: #1a1a1a; color: #aaa; padding: 2rem 0 1.5rem; font-size: 0.88rem; margin-top: 2rem; }
+        .footer .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+        .footer a { color: #ccc; text-decoration: none; transition: color 0.2s; }
+        .footer a:hover { color: #fff; }
+        .footer .footer-logos img { height: 36px; opacity: 0.7; }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid #333; color: #777; font-size: 0.8rem; max-width: 1300px; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+
+        .back-to-top { position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 999; opacity: 0; visibility: hidden; transition: var(--transition); box-shadow: var(--shadow-md); font-size: 1.3rem; }
+        .back-to-top.show { opacity: 1; visibility: visible; }
+
+        /* 外部链接确认弹窗 */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 10000; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-dialog { background: #fff; border-radius: 16px; padding: 2.5rem 2rem 2rem; width: 90%; max-width: 420px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); position: relative; border-top: 4px solid var(--primary); }
+        .modal-dialog .modal-close { position: absolute; top: 12px; right: 16px; font-size: 1.5rem; color: #999; cursor: pointer; line-height: 1; transition: color 0.2s; }
+        .modal-dialog .modal-close:hover { color: var(--primary); }
+        .modal-dialog .modal-icon { font-size: 2.8rem; margin-bottom: 0.8rem; }
+        .modal-dialog p { font-size: clamp(0.85rem,1.2vw,1rem); color: var(--text-dark); margin-bottom: 1.8rem; line-height: 1.6; }
+        .modal-buttons { display: flex; gap: 1rem; justify-content: center; }
+        .modal-btn { padding: 0.7rem 2rem; border-radius: 8px; font-size: clamp(0.85rem,1.1vw,0.95rem); font-weight: 600; cursor: pointer; border: none; transition: var(--transition); }
+        .modal-btn-yes { background: var(--primary); color: #fff; }
+        .modal-btn-yes:hover { background: var(--primary-dark); }
+        .modal-btn-no { background: #f0e0e0; color: var(--text-dark); }
+        .modal-btn-no:hover { background: #e0d0d0; }
+
+        @media (max-width: 768px) {
+            .main-area { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .sidebar-card { position: static; }
+            .hero-header .w90 { flex-wrap: wrap; min-height: auto; padding: 1rem 0; }
+            .main-nav a { padding: 0.8rem 1rem; font-size: 0.9rem; }
+            .feature-card, .content-card { padding: 1.5rem; }
+            .feature-card::before { font-size: 0.7rem; top: 10px; right: 10px; }
+            .feature-card h2 { padding-right: 70px; }
+        }
+    </style>
+</head>
+<body>
+    <a class="honeypot" href="/trap" tabindex="-1">隐藏链接</a>
+
+    <div class="top-bar">
+        <div class="w90">
+            <span id="currentDate"></span>
+            <div class="top-links">
+                <div class="lang-dropdown" id="langDropdown">
+                    <span class="lang-trigger" id="langTrigger">更多语言</span>
+                    <div class="lang-menu" id="langMenu">
+                        <a href="#" data-lang="en">English</a>
+                        <a href="#" data-lang="ko">한국어</a>
+                        <a href="#" data-lang="ru">русский язык</a>
+                    </div>
+                </div>
+                <a href="#">联系我们</a>
+                <a href="#">网站地图</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="hero-header">
+        <div class="w90">
+            <div class="header-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+            <h1><span class="mao-font">示范的力量</span>——从全国488个民族团结示范区看中华民族共同体发展</h1>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="w90">
+            <a href="index.html">首页</a>
+            <a href="page_one_background.html">设立背景</a>
+            <a href="page_two_law.html" class="active">法律法规</a>
+            <a href="page_three_data.html">数据清单</a>
+            <a href="page_four_news.html">相关新闻</a>
+            <a href="index.html#links">友情链接</a>
+        </div>
+    </nav>
+
+    <div class="page-banner">
+        <div class="banner-title">法律法规保障体系</div>
+    </div>
+
+    <div class="main-area">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-card" id="sidebarNav">
+                <h3>📜 法律导航</h3>
+                <a href="#promotion-law">民族团结进步促进法</a>
+                <a href="#constitution">中华人民共和国宪法</a>
+                <a href="#regional-autonomy">民族区域自治法</a>
+                <a href="#creation-guidelines">创建指导意见</a>
+                <a href="#naming-management">命名管理办法</a>
+                <a href="#education-law">教育法相关规定</a>
+                <a href="#urban-ethnic-work">城市民族工作条例</a>
+                <a href="#new-situation-guidance">新形势下指导意见</a>
+            </div>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="content">
+            <!-- 专栏：民族团结进步促进法 -->
+            <div class="feature-card" id="promotion-law">
+                <h2>📜 《中华人民共和国民族团结进步促进法》</h2>
+                <h3>立法背景</h3>
+                <p>2026年3月12日，第十四届全国人民代表大会第四次会议表决通过《中华人民共和国民族团结进步促进法》。这是新中国成立以来首部以“民族团结进步”命名的专门法律，标志着我国民族团结进步事业进入法治化新阶段。该法以宪法为依据，总结几十年民族团结进步创建工作实践经验，将“铸牢中华民族共同体意识”这一主线贯穿始终，为推进中华民族共同体建设提供了坚实的法治保障。</p>
+                <h3>核心内容</h3>
+                <ul>
+                    <li><strong>总则</strong>：明确立法目的是“促进民族团结进步，铸牢中华民族共同体意识，推进中华民族共同体建设”；确立中国共产党领导、各民族一律平等、维护国家统一等基本原则。</li>
+                    <li><strong>宣传教育</strong>：规定国家将民族团结进步纳入国民教育、干部教育、社会教育体系，学校应将铸牢中华民族共同体意识融入教育教学全过程。</li>
+                    <li><strong>创建示范</strong>：规范民族团结进步创建命名管理，每2年命名一批全国民族团结进步示范区示范单位，每批不超过500个。</li>
+                    <li><strong>保障措施</strong>：要求各级政府将民族团结进步工作纳入国民经济和社会发展规划，所需经费列入本级财政预算。</li>
+                    <li><strong>法律责任</strong>：对破坏民族团结、制造民族分裂的行为依法追究法律责任，构成犯罪的依法追究刑事责任。</li>
+                </ul>
+                <h3>重要意义</h3>
+                <p>该法的颁布实施，将党的民族政策上升为国家意志，使民族团结进步工作有法可依、有章可循。它为全国488个民族团结进步示范区提供了最高层级的法律支撑，有力推动了我国民族事务治理体系和治理能力现代化。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="http://tzb.yau.edu.cn/info/1025/2893.htm">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+
+            <!-- 宪法 -->
+            <div class="content-card" id="constitution">
+                <h2>📜 中华人民共和国宪法</h2>
+                <p>《中华人民共和国宪法》第四条明确规定：“中华人民共和国各民族一律平等。国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等团结互助和谐关系。禁止对任何民族的歧视和压迫，禁止破坏民族团结和制造民族分裂的行为。”</p>
+                <p>宪法作为国家根本大法，为民族团结进步事业提供了最根本的法律依据，是所有其他民族法律法规的母法。宪法还规定了国家在促进各民族共同繁荣方面的职责，为民族区域自治制度和各项民族政策的实施奠定了最高法律基础。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="https://www.gov.cn/guoqing/2018-03/22/content_5276318.htm">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+
+            <!-- 民族区域自治法 -->
+            <div class="content-card" id="regional-autonomy">
+                <h2>📜 中华人民共和国民族区域自治法</h2>
+                <p>《中华人民共和国民族区域自治法》于1984年颁布实施，是实施宪法规定的民族区域自治制度的基本法律。该法保障少数民族在聚居的地方实行区域自治，设立自治机关，行使自治权，自主管理本民族、本地区的内部事务。</p>
+                <p>该法对民族自治地方的政治、经济、文化、教育、卫生等各项事业发展做出全面规定，大力培养少数民族干部和各类人才，保障自治地方享有比一般地方更大的自主权。它是维护国家统一和民族团结，促进民族自治地方经济社会全面发展的重要法律武器。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="https://bjqixingguan.gov.cn/zfbm/sfj/zcwj_5713012/202011/t20201122_65332760.html">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+
+            <!-- 创建指导意见 -->
+            <div class="content-card" id="creation-guidelines">
+                <h2>📜 关于全面深入持久开展民族团结进步创建工作铸牢中华民族共同体意识的意见</h2>
+                <p>2019年，中共中央办公厅、国务院办公厅印发该意见，要求“深化民族团结进步宣传教育，促进各民族交往交流交融，提升民族团结进步创建工作水平”。意见提出要大力弘扬以爱国主义为核心的民族精神，培育和践行社会主义核心价值观，引导各族群众牢固树立正确的国家观、历史观、民族观、文化观。</p>
+                <p>该意见为新时代民族团结进步创建工作提供了顶层设计和行动指南，是推动创建活动由阶段性向常态化转变、由局部试点向全国覆盖的重要政策文件。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="http://mw.xizang.gov.cn/xwzx/ztzl/zlzhmzgttys/202109/t20210929_263736.html">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+
+            <!-- 命名管理办法 -->
+            <div class="content-card" id="naming-management">
+                <h2>📜 全国民族团结进步示范区示范单位创建命名管理办法</h2>
+                <p>2025年12月31日，国家民委印发该办法，规范全国民族团结进步示范区示范单位的创建命名管理。办法明确创建工作遵循“聚焦主线、严格标准、注重实效、择优命名、动态管理”等原则，坚持公开、公平、公正。每2年命名一批，每批不超过500个，有效期5年，期满需重新申报。</p>
+                <p>该办法为示范区创建工作提供了规范化、制度化的管理依据，确保创建质量，推动民族团结进步事业持续健康发展。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="http://mzw.panzhihua.gov.cn/zfxxgk/fdzdgknr_1/zcfg/zcwj/10270713.shtml">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+
+            <!-- 教育法 -->
+            <div class="content-card" id="education-law">
+                <h2>📜 中华人民共和国教育法相关规定</h2>
+                <p>《中华人民共和国教育法》第六条规定：“国家在受教育者中进行爱国主义、集体主义、中国特色社会主义的教育，进行理想、道德、纪律、法治、国防和民族团结的教育。”该规定将民族团结教育上升为法律义务，要求各级各类学校将民族团结教育融入教育教学全过程。</p>
+                <p>教育行政部门和学校通过课堂教学、主题活动、社会实践等多种形式，在各族学生中广泛开展民族团结进步教育，增强中华民族共同体意识，促进各族学生交往交流交融。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="http://gaomi.gov.cn/149/47721/1472037737778515968.html">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+
+            <!-- 城市民族工作条例 -->
+            <div class="content-card" id="urban-ethnic-work">
+                <h2>📜 城市民族工作条例</h2>
+                <p>该条例规范和加强了城市民族工作，保障城市少数民族在政治、经济、文化、教育、卫生、就业等方面的合法权益。条例要求城市人民政府将民族工作纳入国民经济和社会发展规划，建立健全城市民族工作协调机制，完善少数民族流动人口服务管理体系。</p>
+                <p>条例特别强调要促进城市各民族交往交流交融，构建嵌入式社区环境，帮助少数民族群众融入城市生活，共享城市发展成果。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="https://xzfg.moj.gov.cn/front/law/detail?LawID=385">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+
+            <!-- 新形势下指导意见 -->
+            <div class="content-card" id="new-situation-guidance">
+                <h2>📜 关于进一步做好新形势下民族团结进步创建工作的指导意见</h2>
+                <p>该指导意见对新形势下民族团结进步创建工作做出全面部署，要求创新载体和方式，深化创建内涵，提升创建实效。意见强调要推动创建工作进机关、进企业、进社区、进乡镇、进学校、进连队、进宗教活动场所，实现全覆盖。</p>
+                <p>指导意见还要求充分利用互联网、大数据等现代信息技术，拓展创建工作的时代内涵和方式方法，增强创建工作的吸引力和影响力。</p>
+                <div class="card-links">
+                    <a href="index.html#laws" class="back-link">⬅ 返回主界面</a>
+                    <a href="#" class="law-link external-law" data-url="https://www.neac.gov.cn/seac/c103593/202307/1166430.shtml">📄 查看法律文件原文 →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 外部链接跳转确认弹窗 -->
+    <div class="modal-overlay" id="exitModal">
+        <div class="modal-dialog">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <div class="modal-icon">🔗</div>
+            <p>您即将离开本界面跳转至外部链接，<br>请问您是否跳转？</p>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-yes" id="modalYes">是</button>
+                <button class="modal-btn modal-btn-no" id="modalNo">否</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="w90">
+            <div>
+                <p><strong>示范的力量——从488个民族团结示范区看中华民族共同体发展</strong></p>
+                <p>第十一届数据新闻大赛参赛作品 | 中北大学</p>
+                <p style="margin-top:0.5rem;">指导教师：任占文 | 团队成员：常文泽、杨明帆、郭博文</p>
+            </div>
+            <div class="footer-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 第十一届数据新闻大赛参赛作品 | 数据来源：国家民委公开数据 | 仅供学术交流使用</p>
+        </div>
+    </footer>
+
+    <div class="back-to-top" id="backToTop">▲</div>
+
+    <script>
+        // 反爬虫检测
+        (function antiBot() {
+            if (navigator.webdriver || (navigator.plugins && navigator.plugins.length === 0 && navigator.mimeTypes && navigator.mimeTypes.length === 0)) {
+                document.body.innerHTML = '<div style="text-align:center;padding:100px;color:#b71c1c;"><h2>访问异常</h2><p>请使用正常的浏览器访问本页面。</p></div>';
+                throw new Error('Bot detected');
+            }
+            const honeypot = document.querySelector('.honeypot');
+            if (honeypot) {
+                honeypot.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.body.innerHTML = '<div style="text-align:center;padding:100px;color:#b71c1c;"><h2>非法访问</h2><p>您的行为已被记录。</p></div>';
+                });
+            }
+        })();
+
+        // 日期
+        (function() {
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) {
+                const d = new Date();
+                const weekdays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+                dateEl.textContent = `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 ${weekdays[d.getDay()]}`;
+            }
+        })();
+
+        // 回到顶部
+        const backToTopBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => { backToTopBtn.classList.toggle('show', window.pageYOffset > 300); });
+        backToTopBtn.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+        // 多语言翻译
+        const langTrigger = document.getElementById('langTrigger');
+        const langMenu = document.getElementById('langMenu');
+        const langDropdown = document.getElementById('langDropdown');
+        langTrigger.addEventListener('click', function(e) { e.stopPropagation(); langMenu.classList.toggle('active'); });
+        document.addEventListener('click', function(e) { if (!langDropdown.contains(e.target)) langMenu.classList.remove('active'); });
+        document.querySelectorAll('#langMenu a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const lang = this.getAttribute('data-lang');
+                const currentUrl = encodeURIComponent(window.location.href);
+                window.open(`https://fanyi.baidu.com/transpage?query=${currentUrl}&from=zh&to=${lang}&source=url&render=1`, '_blank');
+            });
+        });
+
+        // 侧边栏平滑滚动及高亮
+        const sidebarLinks = document.querySelectorAll('#sidebarNav a');
+        const sections = [];
+        sidebarLinks.forEach(link => {
+            const targetId = link.getAttribute('href').substring(1);
+            const target = document.getElementById(targetId);
+            if (target) sections.push(target);
+        });
+
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const target = document.getElementById(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 120;
+                if (window.pageYOffset >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // 弹窗确认逻辑（法律原文链接）
+        const exitModal = document.getElementById('exitModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalYes = document.getElementById('modalYes');
+        const modalNo = document.getElementById('modalNo');
+        let pendingUrl = '';
+        function showModal(url) { pendingUrl = url; exitModal.classList.add('active'); }
+        function hideModal() { exitModal.classList.remove('active'); pendingUrl = ''; }
+
+        document.querySelectorAll('.external-law').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const url = this.getAttribute('data-url');
+                if (url) showModal(url);
+            });
+        });
+
+        modalYes.addEventListener('click', () => { if (pendingUrl) window.open(pendingUrl, '_blank'); hideModal(); });
+        modalNo.addEventListener('click', hideModal);
+        modalClose.addEventListener('click', hideModal);
+        exitModal.addEventListener('click', function(e) { if (e.target === exitModal) hideModal(); });
+    </script>
+</body>
+</html>

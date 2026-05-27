@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据清单</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #b71c1c; --primary-dark: #8b0000; --gold: #d4a840;
+            --bg-light: #fdf7f7; --text-dark: #2c2c2c; --text-gray: #666; --white: #fff;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06); --shadow-md: 0 6px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 12px 36px rgba(0,0,0,0.15); --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+            color: var(--text-dark);
+            background: var(--bg-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .top-bar { background: #1a1a1a; color: #ccc; font-size: 0.82rem; padding: 6px 0; position: relative; z-index: 1001; }
+        .top-bar .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-bar a { color: #ccc; text-decoration: none; margin-left: 1rem; transition: color 0.2s; }
+        .top-bar a:hover { color: #fff; }
+
+        .hero-header { background: var(--primary); padding: 0 1.5rem; position: relative; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .hero-header .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 100px; }
+        .header-logos { display: flex; align-items: center; gap: 0.8rem; flex-shrink: 0; }
+        .header-logos img { height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        .hero-header h1 { font-family: "STXingkai","华文行楷","KaiTi","楷体",serif; font-weight: 700; font-size: clamp(1.4rem,3.5vw,2.4rem); color: #fff; text-align: center; line-height: 1.4; letter-spacing: 0.04em; text-shadow: 2px 2px 6px rgba(0,0,0,0.3),0 0 12px rgba(255,215,0,0.4); }
+        .mao-font { font-size: 1.2em; font-weight: 800; letter-spacing: 0.08em; text-shadow: 2px 2px 6px rgba(0,0,0,0.35),0 0 16px rgba(255,215,0,0.55); }
+
+        .main-nav { background: #fff; border-bottom: 2px solid #f0e0e0; position: sticky; top: 0; z-index: 999; box-shadow: var(--shadow-sm); }
+        .main-nav .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+        .main-nav a { display: block; padding: 1rem 1.8rem; text-decoration: none; color: var(--text-dark); font-weight: 600; font-size: 1rem; letter-spacing: 0.03em; transition: var(--transition); position: relative; white-space: nowrap; }
+        .main-nav a::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; transition: width 0.3s; }
+        .main-nav a:hover, .main-nav a.active { color: var(--primary); }
+        .main-nav a:hover::after, .main-nav a.active::after { width: 60%; }
+
+        .page-banner {
+            height: 30vh; min-height: 200px;
+            background: linear-gradient(135deg, #b71c1c 0%, #8b0000 100%);
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .page-banner::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.45); }
+        .page-banner .banner-title { position: relative; z-index: 1; color: #fff; font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.5); text-align: center; padding: 0 1rem; }
+
+        .content-area { max-width: 1000px; margin: 0 auto; padding: 3rem 1.5rem; }
+
+        .content-card {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid #f5e5e5;
+        }
+        .content-card h2 { color: var(--primary); font-size: 1.6rem; margin-bottom: 1.2rem; border-left: 5px solid var(--primary); padding-left: 1rem; cursor: default; user-select: none; }
+        .content-card h3 { color: var(--text-dark); font-size: 1.2rem; margin: 1.5rem 0 0.8rem; }
+        .content-card p { color: var(--text-gray); line-height: 1.9; margin-bottom: 1rem; font-size: 0.98rem; }
+        .content-card ul { padding-left: 1.5rem; color: var(--text-gray); margin-bottom: 1rem; }
+        .content-card ul li { margin-bottom: 0.5rem; }
+        .back-link { display: inline-block; margin-top: 1rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+        .back-link:hover { text-decoration: underline; }
+
+        .stats-row { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 2rem 0; }
+        .stat-item {
+            text-align: center; background: var(--bg-light); padding: 1.5rem 2rem;
+            border-radius: var(--radius); min-width: 120px; flex: 1; max-width: 200px;
+            box-shadow: var(--shadow-sm); transition: var(--transition);
+        }
+        .stat-item:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .stat-item .num { font-size: 2.5rem; font-weight: 800; color: var(--primary); }
+        .stat-item .label { font-size: 0.85rem; color: var(--text-gray); margin-top: 0.3rem; }
+
+        #typeChart { width: 100%; height: 400px; margin: 1.5rem 0; }
+
+        .province-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.8rem; margin: 1.5rem 0; }
+        .province-btn {
+            display: block; padding: 0.8rem 1rem; text-align: center;
+            background: var(--bg-light); border: 1px solid #f0e0e0; border-radius: 8px;
+            color: var(--text-dark); text-decoration: none; font-weight: 600; font-size: 0.9rem;
+            cursor: pointer; transition: var(--transition);
+        }
+        .province-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* 通用弹窗 */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 10000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-dialog {
+            background: #fff; border-radius: 16px; padding: 2rem; width: 90%; max-width: 700px;
+            max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative; border-top: 5px solid var(--primary);
+        }
+        .modal-dialog .modal-close {
+            position: absolute; top: 12px; right: 16px; font-size: 1.5rem;
+            color: #999; cursor: pointer; line-height: 1; transition: color 0.2s;
+        }
+        .modal-dialog .modal-close:hover { color: var(--primary); }
+        .modal-dialog h3 { color: var(--primary); margin-bottom: 1rem; font-size: 1.3rem; }
+        .modal-dialog .unit-list { list-style: none; }
+        .modal-dialog .unit-list li {
+            padding: 0.6rem 0; border-bottom: 1px dashed #e8d8d8;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.92rem;
+        }
+        .modal-dialog .unit-list li .unit-name { flex: 1; }
+        .modal-dialog .unit-list li .unit-province {
+            background: var(--bg-light); padding: 0.2rem 0.6rem; border-radius: 4px;
+            font-size: 0.78rem; color: var(--primary); white-space: nowrap; margin-left: 0.5rem;
+        }
+
+        /* 彩蛋弹窗 */
+        .egg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 20000;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        .egg-overlay.active { opacity: 1; visibility: visible; }
+        .egg-dialog {
+            background: #fff; border-radius: 20px; padding: 2rem;
+            width: 90%; max-width: 600px;
+            text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            position: relative; border: 3px solid var(--primary);
+        }
+        .egg-dialog .egg-close {
+            position: absolute; top: 10px; right: 16px; font-size: 1.8rem;
+            color: #999; cursor: pointer; line-height: 1; transition: color 0.2s; z-index: 1;
+        }
+        .egg-dialog .egg-close:hover { color: var(--primary); }
+        .egg-dialog img {
+            width: 100%; max-height: 300px; object-fit: contain;
+            border-radius: 12px; margin-bottom: 1.5rem; box-shadow: var(--shadow-md);
+        }
+        .egg-dialog .egg-text {
+            color: var(--primary); font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;
+        }
+        .egg-dialog .egg-text-large {
+            font-size: 2.5rem; font-weight: 800; color: var(--primary);
+            letter-spacing: 0.1em; text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .footer { background: #1a1a1a; color: #aaa; padding: 2rem 0 1.5rem; font-size: 0.88rem; margin-top: 2rem; }
+        .footer .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+        .footer a { color: #ccc; text-decoration: none; transition: color 0.2s; }
+        .footer a:hover { color: #fff; }
+        .footer .footer-logos img { height: 36px; opacity: 0.7; }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid #333; color: #777; font-size: 0.8rem; max-width: 1300px; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+
+        .back-to-top {
+            position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px;
+            background: var(--primary); color: #fff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            z-index: 999; opacity: 0; visibility: hidden; transition: var(--transition);
+            box-shadow: var(--shadow-md); font-size: 1.3rem;
+        }
+        .back-to-top.show { opacity: 1; visibility: visible; }
+
+        @media (max-width: 768px) {
+            .hero-header .w90 { flex-wrap: wrap; min-height: auto; padding: 1rem 0; }
+            .main-nav a { padding: 0.8rem 1rem; font-size: 0.9rem; }
+            .content-card { padding: 1.5rem; }
+            .province-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+            #typeChart { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="w90">
+            <span id="currentDate"></span>
+            <a href="#">English</a>
+            <a href="#">联系我们</a>
+            <a href="#">网站地图</a>
+        </div>
+    </div>
+
+    <header class="hero-header">
+        <div class="w90">
+            <div class="header-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+            <h1><span class="mao-font">示范的力量</span>——从全国488个民族团结示范区看中华民族共同体发展</h1>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="w90">
+            <a href="index.html">首页</a>
+            <a href="index.html#background">设立背景</a>
+            <a href="index.html#laws">法律法规</a>
+            <a href="index.html#data" class="active">数据清单</a>
+            <a href="index.html#news">相关新闻</a>
+            <a href="index.html#links">友情链接</a>
+        </div>
+    </nav>
+
+    <div class="page-banner">
+        <div class="banner-title">数据清单与深度分析</div>
+    </div>
+
+    <div class="content-area">
+
+        <!-- 数据总览 -->
+        <div class="content-card">
+            <h2>📊 第十二批全国民族团结进步示范区数据总览</h2>
+            <p>第十二批全国民族团结进步示范区示范单位命名工作于2025年底完成，共命名<span style="color:var(--primary);font-weight:700;">488个</span>示范区和单位，覆盖全国31个省（自治区、直辖市）、新疆生产建设兵团，以及国家移民管理局、共青团中央、解放军和武警部队、国铁集团等系统单位。</p>
+            <div class="stats-row">
+                <div class="stat-item"><div class="num">488</div><div class="label">命名总数</div></div>
+                <div class="stat-item"><div class="num">31</div><div class="label">覆盖省份</div></div>
+                <div class="stat-item"><div class="num">8</div><div class="label">命名批次</div></div>
+                <div class="stat-item"><div class="num">6+</div><div class="label">涵盖类型</div></div>
+            </div>
+            <p>从类型分布看，社区（街道/乡镇/村/社区）占比最高，约<span style="color:var(--primary);font-weight:700;">42%</span>；机关单位（含政府部门、税务局、消防等）约占<span style="color:var(--primary);font-weight:700;">18%</span>；学校（含高校、中小学、职业学校）约占<span style="color:var(--primary);font-weight:700;">16%</span>；企业约占<span style="color:var(--primary);font-weight:700;">10%</span>；文化场馆（博物馆、纪念馆、景区等）约占<span style="color:var(--primary);font-weight:700;">8%</span>；其他类型（医院、社会团体、宗教场所等）约占<span style="color:var(--primary);font-weight:700;">6%</span>。</p>
+            <div id="typeChart"></div>
+        </div>
+
+        <!-- 深度分析 -->
+        <div class="content-card">
+            <h2>🔍 深度分析：示范区创建的五大特征</h2>
+            <h3>一、重心下沉，基层占比显著</h3>
+            <p>第十二批命名中，乡镇（街道）、村（社区）等基层单位超过200个，体现了“民族团结进步创建重在基层”的鲜明导向。如内蒙古自治区达尔罕茂明安联合旗满都拉镇、湖南省汝城县文明瑶族乡等，创建工作深入到了最末梢的治理单元。</p>
+            <h3>二、学校阵地作用凸显</h3>
+            <p>从小学到高校，各级各类学校成为民族团结进步教育的主阵地。北京大学、清华大学等高校持续参与，中北大学“石榴花开”工作室、西南林业大学等也首次或再次入选，表明高等教育系统在铸牢中华民族共同体意识中的独特作用日益受到重视。</p>
+            <h3>三、文化浸润功能强化</h3>
+            <p>博物馆、纪念馆、景区等文化场所成为新亮点。首都博物馆、中国文字博物馆、丽江古城博物院、喀什古城景区等近40个文化单位入选，反映出“以文化人、以文润心”的创建思路不断深化。</p>
+            <h3>四、区域协调发展特征明显</h3>
+            <p>东部发达地区（如上海、江苏、浙江）侧重于社区精细化治理和企业参与；中西部民族地区（如新疆、西藏、云南、贵州）则注重全域创建和边境地区覆盖。如新疆一次性命名17个地区和单位，体现了对边疆民族工作的高度重视。</p>
+            <h3>五、条块结合，系统联动增强</h3>
+            <p>除地方申报外，国家移民管理局、共青团中央、国铁集团等中央系统单位也独立推荐命名，形成了“条块结合、上下联动”的创建格局。如国铁集团一次性命名10个车务段/车站，彰显了行业系统在民族团结进步中的独特贡献。</p>
+        </div>
+
+        <!-- 各省获评单位清单 -->
+        <div class="content-card">
+            <h2 id="eggTitle">📋 第十二批全国民族团结进步示范区获评单位清单</h2>
+            <p>点击下方各省/单位按钮，查看该地区/系统全部获评单位名单及类别。</p>
+            <div class="province-grid" id="provinceGrid"></div>
+            <a href="index.html#data" class="back-link">⬅ 返回主界面</a>
+        </div>
+    </div>
+
+    <!-- 省份弹窗 -->
+    <div class="modal-overlay" id="unitModal">
+        <div class="modal-dialog">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <h3 id="modalTitle"></h3>
+            <ul class="unit-list" id="modalList"></ul>
+        </div>
+    </div>
+
+    <!-- 类别筛选弹窗（饼图点击使用） -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal-dialog">
+            <span class="modal-close" id="categoryModalClose">&times;</span>
+            <h3 id="categoryModalTitle"></h3>
+            <ul class="unit-list" id="categoryModalList"></ul>
+        </div>
+    </div>
+
+    <!-- 彩蛋弹窗 -->
+    <div class="egg-overlay" id="eggModal">
+        <div class="egg-dialog">
+            <span class="egg-close" id="eggClose">&times;</span>
+            <img src="https://p1.ssl.qhimg.com/t0194268a1848434751.jpg" alt="台湾省地图">
+            <p class="egg-text">台湾永远是中国不可分割的一部分</p>
+            <p class="egg-text-large">台湾当归！</p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="w90">
+            <div>
+                <p><strong>示范的力量——从488个民族团结示范区看中华民族共同体发展</strong></p>
+                <p>第十一届数据新闻大赛参赛作品 | 中北大学</p>
+                <p style="margin-top:0.5rem;">指导教师：任占文 | 团队成员：常文泽、杨明帆、郭博文</p>
+            </div>
+            <div class="footer-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 第十一届数据新闻大赛参赛作品 | 数据来源：国家民委公开数据 | 仅供学术交流使用</p>
+        </div>
+    </footer>
+
+    <div class="back-to-top" id="backToTop">▲</div>
+
+    <script>
+        (function() {
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) {
+                const d = new Date();
+                const weekdays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+                dateEl.textContent = `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 ${weekdays[d.getDay()]}`;
+            }
+        })();
+
+        const backToTopBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            backToTopBtn.classList.toggle('show', window.pageYOffset > 300);
+        });
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // 省份数据（不变）
+        const provinceData = {
+            '北京市': { units: [{name:'西城区',type:'区县'},{name:'密云区',type:'区县'},{name:'丰台区丰台街道',type:'街道'},{name:'大兴区亦庄镇',type:'乡镇'},{name:'东城区东花市街道南里社区',type:'社区'},{name:'怀柔区喇叭沟门满族乡中榆树店村',type:'村'},{name:'北京市市场监管综合执法总队三支队',type:'机关'},{name:'依文服饰股份有限公司',type:'企业'},{name:'海淀区中关村第三小学',type:'学校'},{name:'北京服装学院',type:'学校'},{name:'首都医科大学附属同仁医院',type:'医院'},{name:'首都博物馆',type:'文化场馆'}] },
+            '天津市': { units: [{name:'滨海新区泰达街道',type:'街道'},{name:'河西区东海街道汉江里社区',type:'社区'},{name:'天津市发展和改革委员会支援合作三处',type:'机关'},{name:'宁河区援藏贡觉工作组',type:'机关'},{name:'宜垦（天津）集团有限公司',type:'企业'},{name:'天津城市职业学院',type:'学校'},{name:'天津市妇女儿童发展基金会',type:'社会团体'}] },
+            '河北省': { units: [{name:'无极县高头回族乡',type:'乡镇'},{name:'清河县油坊镇',type:'乡镇'},{name:'秦皇岛市北戴河区东山街道育花路社区',type:'社区'},{name:'遵化市石门镇石门一村',type:'村'},{name:'保定市竞秀区大激店镇大激店村',type:'村'},{name:'雄安新区容西片区龙泉社区',type:'社区'},{name:'张家口市桥东区实验小学',type:'学校'},{name:'河北石油职业技术大学',type:'学校'},{name:'廊坊市第五小学',type:'学校'},{name:'河北衡水中学',type:'学校'},{name:'承德市普宁寺',type:'宗教场所'},{name:'磁县北朝考古博物馆',type:'文化场馆'},{name:'八路军一二九师纪念馆',type:'文化场馆'},{name:'定州博物馆',type:'文化场馆'}] },
+            '山西省': { units: [{name:'太原市杏花岭区',type:'区县'},{name:'阳泉市城区下站街道兴隆街社区',type:'社区'},{name:'国家税务总局太原市税务局',type:'机关'},{name:'山西建筑工程集团有限公司',type:'企业'},{name:'中北大学"石榴花开"工作室',type:'学校'}] },
+            '内蒙古自治区': { units: [{name:'锡林郭勒盟',type:'地市州'},{name:'鄂尔多斯市',type:'地市州'},{name:'巴彦淖尔市',type:'地市州'},{name:'呼和浩特市新城区',type:'区县'},{name:'土默特右旗',type:'区县'},{name:'鄂温克族自治旗',type:'区县'},{name:'科尔沁右翼中旗',type:'区县'},{name:'赤峰市红山区',type:'区县'},{name:'四子王旗',type:'区县'},{name:'乌海市海南区',type:'区县'},{name:'阿拉善左旗',type:'区县'},{name:'达尔罕茂明安联合旗满都拉镇',type:'乡镇'},{name:'克什克腾旗巴彦查干苏木',type:'乡镇'},{name:'通辽市科尔沁区消防救援大队',type:'机关'},{name:'乌兰察布市妇女联合会',type:'社会团体'},{name:'内蒙古伊利实业集团股份有限公司',type:'企业'},{name:'包头钢铁（集团）有限责任公司',type:'企业'},{name:'呼伦贝尔农垦集团有限公司',type:'企业'},{name:'内蒙古电力（集团）有限责任公司鄂尔多斯供电分公司',type:'企业'},{name:'内蒙古财经大学',type:'学校'},{name:'通辽市奈曼旗职业中等专业学校',type:'学校'},{name:'呼和浩特博物院',type:'文化场馆'},{name:'锡林郭勒盟东乌珠穆沁旗阿音奈养老园区',type:'其他'}] },
+            '辽宁省': { units: [{name:'本溪市',type:'地市州'},{name:'宽甸满族自治县',type:'区县'},{name:'阜新市新邱区',type:'区县'},{name:'庄河市桂云花满族乡',type:'乡镇'},{name:'沈阳市大东区长安街道东胜社区',type:'社区'},{name:'阜新市海州区站前街道创业社区',type:'社区'},{name:'东港市合隆乡中心小学',type:'学校'},{name:'义县奉国寺管理所',type:'文化场馆'},{name:'朝阳牛河梁遗址博物馆',type:'文化场馆'}] },
+            '吉林省': { units: [{name:'长春市',type:'地市州'},{name:'延吉市',type:'区县'},{name:'珲春市',type:'区县'},{name:'东辽县安石镇朝阳村',type:'村'},{name:'吉林大学预科教育学院',type:'学校'},{name:'长春市民族团结进步促进会',type:'社会团体'},{name:'延边博物馆',type:'文化场馆'}] },
+            '黑龙江省': { units: [{name:'齐齐哈尔市梅里斯达斡尔族区',type:'区县'},{name:'抚远市',type:'区县'},{name:'嘉荫县',type:'区县'},{name:'嫩江市',type:'区县'},{name:'牡丹江市西安区海南朝鲜族乡中兴村',type:'村'},{name:'鸡东县东风社区',type:'社区'},{name:'北大荒集团黑龙江共青农场有限公司',type:'企业'},{name:'大庆眼科医院',type:'医院'},{name:'黑龙江大学',type:'学校'},{name:'大庆市杜尔伯特蒙古族自治县蒙古族实验学校',type:'学校'},{name:'哈尔滨市阿城区金上京历史博物馆',type:'文化场馆'}] },
+            '上海市': { units: [{name:'浦东新区花木街道',type:'街道'},{name:'静安区石门二路街道',type:'街道'},{name:'青浦区徐泾镇',type:'乡镇'},{name:'闵行区马桥镇润苑社区',type:'社区'},{name:'上海市公安局有关总队一支队',type:'机关'},{name:'春秋航空股份有限公司',type:'企业'},{name:'上海市嘉定区第一中学',type:'学校'},{name:'上海民族乐团',type:'文化团体'}] },
+            '江苏省': { units: [{name:'无锡市梁溪区',type:'区县'},{name:'南通市崇川区',type:'区县'},{name:'淮安市淮阴区',type:'区县'},{name:'泰兴市',type:'区县'},{name:'南京市建邺区莫愁湖街道明园社区',type:'社区'},{name:'常州市新北区三井街道兰翔社区',type:'社区'},{name:'昆山市周市镇花都社区',type:'社区'},{name:'徐州工程机械集团有限公司',type:'企业'},{name:'盐城市大丰区实验初级中学金丰路分校',type:'学校'},{name:'江苏省邗江中学',type:'学校'},{name:'江苏省宿迁中学',type:'学校'},{name:'连云港市眼科医院',type:'医院'},{name:'镇江市公安局经开区分局丁卯派出所"红石榴家园"服务站',type:'机关'}] },
+            '浙江省': { units: [{name:'宁波市鄞州区',type:'区县'},{name:'绍兴市柯桥区',type:'区县'},{name:'义乌市',type:'区县'},{name:'宁波市江北区慈城镇',type:'乡镇'},{name:'温州市鹿城区南郊街道',type:'街道'},{name:'龙游县沐尘畲族乡',type:'乡镇'},{name:'嵊泗县枸杞乡',type:'乡镇'},{name:'嘉善县魏塘街道魏中村',type:'村'},{name:'国家税务总局泰顺县税务局',type:'机关'},{name:'浙江省发展和改革委员会对口支援处',type:'机关'},{name:'台州陆正进出口有限公司',type:'企业'},{name:'浙大城市学院',type:'学校'},{name:'湖州市长兴县职业技术教育中心学校',type:'学校'},{name:'景宁畲族自治县红星小学',type:'学校'},{name:'丽水市青田县少年宫',type:'文化场馆'},{name:'浙江花都美容美发培训中心',type:'其他'},{name:'新疆维吾尔自治区杭州疗养院',type:'其他'}] },
+            '安徽省': { units: [{name:'安庆市大观区十里铺乡茅岭村',type:'村'},{name:'芜湖市公安局弋江分局澛港派出所',type:'机关'},{name:'科大讯飞股份有限公司',type:'企业'},{name:'安徽博物院',type:'文化场馆'},{name:'黄山市歙县徽州古城景区',type:'景区'}] },
+            '福建省': { units: [{name:'福安市',type:'区县'},{name:'罗源县白塔乡',type:'乡镇'},{name:'漳浦县赤岭畲族乡',type:'乡镇'},{name:'永安市青水畲族乡',type:'乡镇'},{name:'福建圣农控股集团有限公司',type:'企业'},{name:'厦门大学党委统战部',type:'机关'},{name:'厦门小白鹭民间舞艺术中心',type:'文化团体'},{name:'福建省援藏工作队',type:'机关'}] },
+            '江西省': { units: [{name:'乐安县',type:'区县'},{name:'泰和县水槎乡',type:'乡镇'},{name:'宜春市消防救援支队',type:'机关'},{name:'南昌市豫章学校教育集团紫金校区',type:'学校'},{name:'九江职业大学',type:'学校'},{name:'赣州市于都中央红军长征集结出发历史博物馆',type:'文化场馆'}] },
+            '山东省': { units: [{name:'枣庄市',type:'地市州'},{name:'聊城市',type:'地市州'},{name:'济南市市中区',type:'区县'},{name:'东营市河口区',type:'区县'},{name:'曲阜市',type:'区县'},{name:'费县',type:'区县'},{name:'烟台市经济技术开发区古现街道',type:'街道'},{name:'青州市云门山街道',type:'街道'},{name:'泰安市泰山区泰前街道白马石村',type:'村'},{name:'滨州市滨城区市中街道文汇社区',type:'社区'},{name:'日照市岚山区交通运输局',type:'机关'},{name:'威海市荣成泰祥食品股份有限公司',type:'企业'},{name:'菏泽市巨野县博物馆',type:'文化场馆'},{name:'淄博市翗翗助学服务中心',type:'社会团体'}] },
+            '河南省': { units: [{name:'新郑市',type:'区县'},{name:'新乡市红旗区',type:'区县'},{name:'临颍县',type:'区县'},{name:'宁陵县柳河镇',type:'乡镇'},{name:'信阳市浉河区金牛山街道',type:'街道'},{name:'许昌市魏都区南关街道七一社区',type:'社区'},{name:'驻马店市教育局',type:'机关'},{name:'洛阳师范学院',type:'学校'},{name:'中国文字博物馆',type:'文化场馆'}] },
+            '湖北省': { units: [{name:'武汉市洪山区',type:'区县'},{name:'兴山县',type:'区县'},{name:'宣恩县',type:'区县'},{name:'咸丰县',type:'区县'},{name:'十堰市茅箭区武当路街道',type:'街道'},{name:'松滋市卸甲坪土家族乡',type:'乡镇'},{name:'鄂州市鄂城区凤凰街道南塔社区',type:'社区'},{name:'湖北赤壁赵李桥茶业有限公司',type:'企业'},{name:'武汉迈异信息科技有限公司',type:'企业'},{name:'华中师范大学',type:'学校'},{name:'湖北职业技术学院',type:'学校'},{name:'武当山紫霄宫',type:'宗教场所'},{name:'鹤峰县贺英女子民兵连',type:'其他'},{name:'随州炎帝故里风景名胜区',type:'景区'}] },
+            '湖南省': { units: [{name:'长沙市雨花区',type:'区县'},{name:'新宁县',type:'区县'},{name:'桑植县',type:'区县'},{name:'江华瑶族自治县',type:'区县'},{name:'芷江侗族自治县',type:'区县'},{name:'保靖县',type:'区县'},{name:'汝城县文明瑶族乡',type:'乡镇'},{name:'湘潭市岳塘区宝塔街道云峰社区',type:'社区'},{name:'益阳市大通湖区金盆镇大东口村',type:'村'},{name:'衡阳技师学院',type:'学校'},{name:'长沙市开福区清水塘江湾小学',type:'学校'},{name:'株洲市芦淞区服饰市场经理协会',type:'社会团体'},{name:'岳阳市湘阴县左宗棠文化园',type:'文化场馆'}] },
+            '广东省': { units: [{name:'深圳市宝安区',type:'区县'},{name:'连山壮族瑶族自治县',type:'区县'},{name:'广州市海珠区瑞宝街道',type:'街道'},{name:'深圳市福田区梅林街道翰岭社区',type:'社区'},{name:'珠海市香洲区梅华街道悦城社区',type:'社区'},{name:'佛山市高明区更合镇白石村',type:'村'},{name:'东莞市东城街道东泰社区',type:'社区'},{name:'广东科贸职业学院',type:'学校'},{name:'广州市南越王博物院',type:'文化场馆'}] },
+            '广西壮族自治区': { units: [{name:'贵港市',type:'地市州'},{name:'南宁市良庆区',type:'区县'},{name:'龙胜各族自治县',type:'区县'},{name:'梧州市万秀区',type:'区县'},{name:'钦州市钦北区',type:'区县'},{name:'兴业县',type:'区县'},{name:'乐业县',type:'区县'},{name:'贺州市平桂区',type:'区县'},{name:'天峨县',type:'区县'},{name:'崇左市江州区',type:'区县'},{name:'柳城县古砦仫佬族乡',type:'乡镇'},{name:'苍梧县六堡镇',type:'乡镇'},{name:'南宁市西乡塘区北湖街道明秀南社区',type:'社区'},{name:'钦州市钦南区犀牛脚镇金窝社区',type:'社区'},{name:'大新县堪圩乡明仕村',type:'村'},{name:'防城港市防城区人民检察院',type:'机关'},{name:'北海市区农村信用合作联社涠洲信用社',type:'企业'},{name:'广西交通投资集团有限公司',type:'企业'},{name:'广西大学',type:'学校'},{name:'柳州市三江侗族自治县民族实验学校',type:'学校'},{name:'河池市金城江区第三小学',type:'学校'},{name:'桂林市全州县红军长征湘江战役纪念馆',type:'文化场馆'},{name:'广西中医药大学附属国际壮医医院',type:'医院'},{name:'北海市旅居者联合会',type:'社会团体'},{name:'贵港市平南县商会',type:'社会团体'}] },
+            '海南省': { units: [{name:'琼中黎族苗族自治县',type:'区县'},{name:'儋州市南丰镇',type:'乡镇'},{name:'五指山市毛阳镇',type:'乡镇'},{name:'保亭黎族苗族自治县保城镇',type:'乡镇'},{name:'东方市大田镇乐妹村',type:'村'},{name:'陵水黎族自治县旅游和文化广电体育局',type:'机关'},{name:'昌江黎族自治县思源实验学校',type:'学校'},{name:'海南医科大学',type:'学校'}] },
+            '重庆市': { units: [{name:'秀山土家族苗族自治县',type:'区县'},{name:'彭水苗族土家族自治县',type:'区县'},{name:'渝中区南纪门街道',type:'街道'},{name:'九龙坡区二郎街道',type:'街道'},{name:'巫山县邓家土家族乡',type:'乡镇'},{name:'大渡口区新山村街道沪汉社区',type:'社区'},{name:'沙坪坝区覃家岗街道新鸣社区',type:'社区'},{name:'江北区观音桥商圈管理办公室',type:'机关'},{name:'重庆市特殊教育中心',type:'学校'}] },
+            '四川省': { units: [{name:'攀枝花市',type:'地市州'},{name:'阿坝藏族羌族自治州',type:'地市州'},{name:'甘孜藏族自治州',type:'地市州'},{name:'青川县',type:'区县'},{name:'峨边彝族自治县',type:'区县'},{name:'宝兴县',type:'区县'},{name:'壤塘县',type:'区县'},{name:'九龙县',type:'区县'},{name:'会理市',type:'区县'},{name:'成都市武侯区浆洗街街道',type:'街道'},{name:'成都市武侯区晋阳街道吉福社区',type:'社区'},{name:'攀枝花市仁和区平地镇迤沙拉村',type:'村'},{name:'叙永县石厢子彝族乡堰塘村',type:'村'},{name:'阆中市博树回族乡团结村',type:'村'},{name:'汉源县永利彝族乡古路村',type:'村'},{name:'昭觉县三岔河镇三河村',type:'村'},{name:'川南幼儿师范高等专科学校',type:'学校'},{name:'四川文理学院',type:'学校'},{name:'绵阳市北川羌族自治县"七一"职业中学',type:'学校'},{name:'陈毅故里景区',type:'景区'},{name:'什邡市民族医院',type:'医院'}] },
+            '贵州省': { units: [{name:'黔东南苗族侗族自治州',type:'地市州'},{name:'贵阳市乌当区',type:'区县'},{name:'铜仁市碧江区',type:'区县'},{name:'罗甸县',type:'区县'},{name:'天柱县注溪乡',type:'乡镇'},{name:'望谟县蟠桃街道',type:'街道'},{name:'遵义市播州区枫香镇花茂村',type:'村'},{name:'遵义市红花岗区新蒲街道六角井社区',type:'社区'},{name:'石阡县龙塘镇困牛山村',type:'村'},{name:'台江县台盘乡台盘村',type:'村'},{name:'三都水族自治县凤羽街道城南社区',type:'社区'},{name:'贵阳市南明区翠微小学',type:'学校'},{name:'六盘水市钟山区第十五小学',type:'学校'},{name:'安顺职业技术学院',type:'学校'},{name:'毕节市威宁彝族回族苗族自治县第十一中学',type:'学校'},{name:'安顺市关岭布依族苗族自治县新的社会阶层人士联谊会',type:'社会团体'}] },
+            '云南省': { units: [{name:'昭通市',type:'地市州'},{name:'普洱市',type:'地市州'},{name:'红河哈尼族彝族自治州',type:'地市州'},{name:'石林彝族自治县',type:'区县'},{name:'易门县',type:'区县'},{name:'澜沧拉祜族自治县',type:'区县'},{name:'镇康县',type:'区县'},{name:'绿春县',type:'区县'},{name:'勐腊县',type:'区县'},{name:'陇川县',type:'区县'},{name:'福贡县',type:'区县'},{name:'维西傈僳族自治县',type:'区县'},{name:'鲁甸县砚池街道',type:'街道'},{name:'蒙自市期路白苗族乡',type:'乡镇'},{name:'宣威市板桥街道永安村',type:'村'},{name:'楚雄市东瓜街道彝人古镇社区',type:'社区'},{name:'云南杨善洲干部学院',type:'机关'},{name:'临沧市中级人民法院',type:'机关'},{name:'文山壮族苗族自治州马关出入境边防检查站小坝子分站',type:'机关'},{name:'大理白族自治州人大常委会机关',type:'机关'},{name:'昆明市森林消防支队',type:'机关'},{name:'云南省财政厅',type:'机关'},{name:'云南宏泰新型材料有限公司',type:'企业'},{name:'西南林业大学',type:'学校'},{name:'丽江古城博物院',type:'文化场馆'},{name:'楚雄彝族自治州中医医院',type:'医院'}] },
+            '西藏自治区': { units: [{name:'日喀则市',type:'地市州'},{name:'尼木县',type:'区县'},{name:'定结县',type:'区县'},{name:'南木林县',type:'区县'},{name:'昌都市卡若区',type:'区县'},{name:'左贡县',type:'区县'},{name:'加查县',type:'区县'},{name:'那曲市色尼区',type:'区县'},{name:'比如县',type:'区县'},{name:'改则县',type:'区县'},{name:'拉萨市堆龙德庆区东嘎街道',type:'街道'},{name:'洛扎县色镇',type:'乡镇'},{name:'边坝县边坝镇',type:'乡镇'},{name:'米林市南伊珞巴民族乡',type:'乡镇'},{name:'山南市乃东区昌珠镇扎西曲登社区',type:'社区'},{name:'拉萨市城关区八一街道八一社区',type:'社区'},{name:'国家税务总局那曲市税务局',type:'机关'},{name:'阿里地区公安处',type:'机关'},{name:'拉萨市暖心燃气热力有限责任公司',type:'企业'},{name:'拉萨北京实验中学',type:'学校'},{name:'林芝市广东实验中学',type:'学校'},{name:'日喀则市扎什伦布寺',type:'宗教场所'},{name:'昌都市义章寺',type:'宗教场所'}] },
+            '陕西省': { units: [{name:'安康市汉滨区老城街道',type:'街道'},{name:'宝鸡市陈仓区赤沙镇西一村',type:'村'},{name:'兴平市西城街道陕柴社区',type:'社区'},{name:'榆林市榆阳区新明楼街道八狮社区',type:'社区'},{name:'镇安县西口回族镇青树村',type:'村'},{name:'西安市莲湖区教育局',type:'机关'},{name:'西北工业大学党委学生工作部',type:'学校'}] },
+            '甘肃省': { units: [{name:'酒泉市',type:'地市州'},{name:'临夏回族自治州',type:'地市州'},{name:'金昌市金川区',type:'区县'},{name:'天祝藏族自治县',type:'区县'},{name:'靖远县',type:'区县'},{name:'平凉市崆峒区',type:'区县'},{name:'礼县',type:'区县'},{name:'舟曲县',type:'区县'},{name:'张家川回族自治县刘堡镇',type:'乡镇'},{name:'定西市安定区香泉镇',type:'乡镇'},{name:'阿克塞哈萨克族自治县红柳湾镇金山社区',type:'社区'},{name:'武威市凉州区火车站街惠民社区',type:'社区'},{name:'夏河县达麦乡当应道村',type:'村'},{name:'临夏市南龙镇滨河社区',type:'社区'},{name:'国家税务总局临泽县税务局',type:'机关'},{name:'国网甘肃省电力公司',type:'企业'},{name:'张掖市民乐县第一中学',type:'学校'},{name:'两当兵变纪念馆',type:'文化场馆'},{name:'嘉峪关公路事业发展中心',type:'机关'}] },
+            '青海省': { units: [{name:'黄南藏族自治州',type:'地市州'},{name:'循化撒拉族自治县',type:'区县'},{name:'门源回族自治县',type:'区县'},{name:'兴海县',type:'区县'},{name:'大柴旦行委',type:'区县'},{name:'河南蒙古族自治县',type:'区县'},{name:'久治县',type:'区县'},{name:'治多县',type:'区县'},{name:'湟源县日月藏族乡',type:'乡镇'},{name:'祁连县八宝镇',type:'乡镇'},{name:'德令哈市柯鲁柯镇',type:'乡镇'},{name:'玛沁县雪山乡',type:'乡镇'},{name:'西宁市湟中区共和镇苏尔吉村',type:'村'},{name:'互助土族自治县五十镇班彦村',type:'村'},{name:'海东市乐都区岗沟街道七里店社区',type:'社区'},{name:'格尔木市唐古拉山镇长江源村',type:'村'},{name:'海南藏族自治州人大常委会办公室',type:'机关'},{name:'黄南藏族自治州中级人民法院',type:'机关'},{name:'果洛西宁民族中学',type:'学校'},{name:'西宁市城中区宏觉寺',type:'宗教场所'},{name:'青海省博物馆',type:'文化场馆'},{name:'青海格桑花教育基金会',type:'社会团体'}] },
+            '宁夏回族自治区': { units: [{name:'固原市',type:'地市州'},{name:'平罗县',type:'区县'},{name:'青铜峡市',type:'区县'},{name:'固原市原州区',type:'区县'},{name:'彭阳县',type:'区县'},{name:'银川市西夏区文昌路街道',type:'街道'},{name:'中卫市沙坡头区滨河镇',type:'乡镇'},{name:'银川市金凤区长城中路街道长城花园社区',type:'社区'},{name:'吴忠市红寺堡区太阳山镇周新村',type:'村'},{name:'中宁县宁安镇红苑社区',type:'社区'},{name:'国网宁夏电力有限公司',type:'企业'},{name:'银川市永泰小学',type:'学校'},{name:'吴忠市利通区第三小学',type:'学校'},{name:'宁夏民族职业技术学院',type:'学校'},{name:'石嘴山市就业创业服务中心',type:'机关'}] },
+            '新疆维吾尔自治区': { units: [{name:'乌鲁木齐市',type:'地市州'},{name:'博尔塔拉蒙古自治州',type:'地市州'},{name:'哈密市',type:'地市州'},{name:'和田地区',type:'地市州'},{name:'乌鲁木齐县',type:'区县'},{name:'特克斯县',type:'区县'},{name:'沙湾市',type:'区县'},{name:'哈巴河县',type:'区县'},{name:'克拉玛依市白碱滩区',type:'区县'},{name:'木垒哈萨克自治县',type:'区县'},{name:'托克逊县',type:'区县'},{name:'和硕县',type:'区县'},{name:'库车市',type:'区县'},{name:'巴楚县',type:'区县'},{name:'察布查尔锡伯自治县孙扎齐牛录镇',type:'乡镇'},{name:'克拉玛依市克拉玛依区胜利路街道',type:'街道'},{name:'伊吾县下马崖乡',type:'乡镇'},{name:'墨玉县普恰克其镇',type:'乡镇'},{name:'额敏县杰勒阿尕什镇纳仁恰汗库勒村',type:'村'},{name:'吉木乃县吉木乃镇萨尔乌楞村',type:'村'},{name:'奇台县半截沟镇腰站子村',type:'村'},{name:'库尔勒市朝阳街道团结社区',type:'社区'},{name:'阿克苏市红桥街道红桥社区',type:'社区'},{name:'阿图什市光明街道玛纳斯社区',type:'社区'},{name:'浙江省对口支援新疆阿克苏地区和兵团第一师指挥部',type:'机关'},{name:'国家税务总局和田地区税务局',type:'机关'},{name:'新疆维吾尔自治区发展和改革委员会',type:'机关'},{name:'中国石油天然气股份有限公司新疆油田分公司采油二厂',type:'企业'},{name:'喀什疆果果农业科技有限公司',type:'企业'},{name:'新疆天龙矿业股份有限公司',type:'企业'},{name:'新疆大学',type:'学校'},{name:'克孜勒苏柯尔克孜自治州阿克陶县雪松中学',type:'学校'},{name:'吐鲁番市高昌区红星片区南门社区南大寺',type:'宗教场所'},{name:'喀什古城景区',type:'景区'}] },
+            '新疆生产建设兵团': { units: [{name:'第三师图木舒克市',type:'地市州'},{name:'第四师可克达拉市',type:'地市州'},{name:'第一师阿拉尔市青松路街道',type:'街道'},{name:'第六师五家渠市红旗农场',type:'乡镇'},{name:'第九师白杨市一六一团小白杨镇',type:'乡镇'},{name:'第十师北屯市一八一团',type:'乡镇'},{name:'第十四师昆玉市二二五团四连',type:'连队'},{name:'新疆生产建设兵团建设工程（集团）有限责任公司',type:'企业'},{name:'第二师华山中学',type:'学校'},{name:'第十三师新星市火箭农场第一学校',type:'学校'},{name:'新疆农垦科学院作物研究所',type:'科研机构'}] },
+            '国家移民管理局': { units: [{name:'内蒙古出入境边防检查总站锡林郭勒边境管理支队',type:'机关'},{name:'吉林出入境边防检查总站延边边境管理支队三家子边境派出所',type:'机关'},{name:'云南出入境边防检查总站怒江边境管理支队独龙江边境派出所',type:'机关'},{name:'西藏出入境边防检查总站阿里边境管理支队塔尔钦边境派出所',type:'机关'},{name:'新疆出入境边防检查总站喀什边境管理支队排依克边境派出所',type:'机关'},{name:'辽宁出入境边防检查总站丹东边境管理支队宽甸边境管理大队',type:'机关'},{name:'黑龙江出入境边防检查总站双鸭山边境管理支队四排边境派出所',type:'机关'},{name:'西藏出入境边防检查总站山南边境管理支队',type:'机关'},{name:'新疆出入境边防检查总站塔城边境管理支队二工镇边境派出所',type:'机关'},{name:'广西出入境边防检查总站崇左边境管理支队金龙边境派出所',type:'机关'}] },
+            '共青团中央': { units: [{name:'共青团普洱学院委员会',type:'学校'},{name:'山东省青少年宫',type:'文化场馆'},{name:'上海市希望工程和青年志愿者指导中心',type:'社会团体'},{name:'共青团重庆市委员会统战联络部',type:'机关'},{name:'共青团贵州省黔东南苗族侗族自治州委员会',type:'机关'},{name:'共青团宁夏回族自治区委员会统战与社会联络部',type:'机关'},{name:'共青团四川省凉山彝族自治州委员会',type:'机关'},{name:'共青团新疆维吾尔自治区委员会统战联络部',type:'机关'},{name:'共青团浙江省台州市委员会',type:'机关'},{name:'共青团中央青年志愿者行动指导中心项目管理处',type:'机关'}] },
+            '解放军和武警部队': { units: [{name:'中国人民解放军内蒙古自治区苏尼特右旗人民武装部',type:'军队'},{name:'中国人民解放军湖南省靖州苗族侗族自治县人民武装部',type:'军队'},{name:'中国人民解放军西部战区政治工作部办公室群工联络处',type:'军队'},{name:'中国人民解放军某部队某分队',type:'军队'},{name:'中国人民解放军某部队某分队',type:'军队'},{name:'中国人民解放军海军包头舰',type:'军队'},{name:'中国人民解放军海军呼伦湖舰',type:'军队'},{name:'中国人民解放军某部队',type:'军队'},{name:'中国人民解放军某部队',type:'军队'},{name:'中国人民解放军某部队牧场',type:'军队'},{name:'中国人民解放军某部队某分队',type:'军队'},{name:'中国人民解放军某部队政治工作部组织处',type:'军队'},{name:'中国人民解放军某部队',type:'军队'},{name:'中国人民解放军某部队某分队',type:'军队'},{name:'中国人民解放军联勤保障部队第九四〇医院野战医疗所',type:'军队'},{name:'中国人民解放军某部队某营',type:'军队'},{name:'武警部队第二机动总队交通第三支队养护二大队',type:'武警'},{name:'武警部队湖南省总队湘西支队执勤二大队花垣中队',type:'武警'}] },
+            '中国国家铁路集团有限公司': { units: [{name:'中国铁路沈阳局集团有限公司延吉车务段',type:'企业'},{name:'中国铁路呼和浩特局集团有限公司集宁车务段',type:'企业'},{name:'中国铁路南宁局集团有限公司玉林车务段',type:'企业'},{name:'中国铁路成都局集团有限公司成都客运段',type:'企业'},{name:'中国铁路昆明局集团有限公司昆明站',type:'企业'},{name:'中国铁路兰州局集团有限公司固原车务段',type:'企业'},{name:'中国铁路乌鲁木齐局集团有限公司乌鲁木齐客运段',type:'企业'},{name:'中国铁路青藏集团有限公司西宁车站',type:'企业'},{name:'中国铁路西安局集团有限公司汉中车务段宁强南站',type:'企业'},{name:'中国铁路济南局集团有限公司山东济铁旅行服务有限公司',type:'企业'}] }
+        };
+
+        // 生成省份按钮
+        const grid = document.getElementById('provinceGrid');
+        for (const name in provinceData) {
+            const btn = document.createElement('button');
+            btn.className = 'province-btn';
+            btn.textContent = name;
+            btn.addEventListener('click', () => showProvinceModal(name));
+            grid.appendChild(btn);
+        }
+
+        // 省份弹窗
+        const unitModal = document.getElementById('unitModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalList = document.getElementById('modalList');
+        const modalClose = document.getElementById('modalClose');
+        function showProvinceModal(name) {
+            const data = provinceData[name];
+            if (!data) return;
+            modalTitle.textContent = name + ' 第十二批全国民族团结进步示范区获评单位清单';
+            modalList.innerHTML = '';
+            data.units.forEach(u => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="unit-name">${u.name}</span><span class="unit-type">${u.type}</span>`;
+                modalList.appendChild(li);
+            });
+            unitModal.classList.add('active');
+        }
+        function hideUnitModal() { unitModal.classList.remove('active'); }
+        modalClose.addEventListener('click', hideUnitModal);
+        unitModal.addEventListener('click', function(e) { if (e.target === unitModal) hideUnitModal(); });
+
+        // 类别筛选弹窗
+        const categoryModal = document.getElementById('categoryModal');
+        const categoryModalTitle = document.getElementById('categoryModalTitle');
+        const categoryModalList = document.getElementById('categoryModalList');
+        const categoryModalClose = document.getElementById('categoryModalClose');
+        
+        function showCategoryModal(categoryName, units) {
+            categoryModalTitle.textContent = '类别：' + categoryName + ' - 全部获评单位';
+            categoryModalList.innerHTML = '';
+            if (units.length === 0) {
+                categoryModalList.innerHTML = '<li style="justify-content:center; color:#999;">暂无数据</li>';
+            } else {
+                units.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span class="unit-name">${item.name}</span><span class="unit-province">${item.province}</span>`;
+                    categoryModalList.appendChild(li);
+                });
+            }
+            categoryModal.classList.add('active');
+        }
+        function hideCategoryModal() { categoryModal.classList.remove('active'); }
+        categoryModalClose.addEventListener('click', hideCategoryModal);
+        categoryModal.addEventListener('click', function(e) { if (e.target === categoryModal) hideCategoryModal(); });
+
+        // 饼图初始化（带点击事件）
+        (function() {
+            var chartDom = document.getElementById('typeChart');
+            if (!chartDom || typeof echarts === 'undefined') return;
+            var myChart = echarts.init(chartDom);
+            
+            // 类别名称与类型字段的映射
+            const categoryMapping = {
+                '社区（街道/乡镇/村/社区）': ['街道', '乡镇', '社区', '村'],
+                '机关单位': ['机关'],
+                '学校': ['学校'],
+                '企业': ['企业'],
+                '文化场馆': ['文化场馆', '景区', '文化团体'],
+                '其他类型': ['医院', '社会团体', '宗教场所', '其他', '连队', '科研机构', '军队', '武警', '区县', '地市州'] // 未归类的均放入其他
+            };
+
+            var option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c}%'
+                },
+                legend: {
+                    orient: 'vertical',
+                    right: '10%',
+                    top: 'center',
+                    textStyle: { fontSize: 13 }
+                },
+                series: [
+                    {
+                        name: '类型分布',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['35%', '50%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 6,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: true,
+                            formatter: '{b}\n{d}%'
+                        },
+                        emphasis: {
+                            label: {
+                                fontSize: 16,
+                                fontWeight: 'bold'
+                            }
+                        },
+                        data: [
+                            { value: 42, name: '社区（街道/乡镇/村/社区）' },
+                            { value: 18, name: '机关单位' },
+                            { value: 16, name: '学校' },
+                            { value: 10, name: '企业' },
+                            { value: 8,  name: '文化场馆' },
+                            { value: 6,  name: '其他类型' }
+                        ],
+                        color: ['#d32f2f', '#f44336', '#ef5350', '#e57373', '#ffcdd2', '#ffebee']
+                    }
+                ]
+            };
+            myChart.setOption(option);
+
+            // 绑定饼图点击事件
+            myChart.on('click', function(params) {
+                if (params.seriesName === '类型分布') {
+                    const categoryName = params.name;
+                    const targetTypes = categoryMapping[categoryName];
+                    if (!targetTypes) return;
+                    
+                    // 遍历所有省份，筛选符合条件的单位
+                    const filteredUnits = [];
+                    for (const province in provinceData) {
+                        const units = provinceData[province].units;
+                        units.forEach(u => {
+                            if (targetTypes.includes(u.type)) {
+                                filteredUnits.push({
+                                    name: u.name,
+                                    province: province
+                                });
+                            }
+                        });
+                    }
+                    showCategoryModal(categoryName, filteredUnits);
+                }
+            });
+
+            window.addEventListener('resize', function() {
+                myChart.resize();
+            });
+        })();
+
+        // 彩蛋逻辑
+        const eggTitle = document.getElementById('eggTitle');
+        const eggModal = document.getElementById('eggModal');
+        const eggClose = document.getElementById('eggClose');
+        let clickCount = 0;
+        let clickTimer = null;
+        eggTitle.addEventListener('click', function() {
+            clickCount++;
+            if (clickCount === 3) {
+                clickCount = 0;
+                if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; }
+                eggModal.classList.add('active');
+            } else {
+                if (clickTimer) clearTimeout(clickTimer);
+                clickTimer = setTimeout(() => { clickCount = 0; }, 800);
+            }
+        });
+        function hideEggModal() { eggModal.classList.remove('active'); }
+        eggClose.addEventListener('click', hideEggModal);
+        eggModal.addEventListener('click', function(e) { if (e.target === eggModal) hideEggModal(); });
+    </script>
+</body>
+</html>

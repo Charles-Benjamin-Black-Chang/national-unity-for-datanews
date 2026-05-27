@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>媒体聚焦 - 示范的力量</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #b71c1c; --primary-dark: #8b0000; --gold: #d4a840;
+            --bg-light: #fdf7f7; --text-dark: #2c2c2c; --text-gray: #666; --white: #fff;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06); --shadow-md: 0 6px 20px rgba(0,0,0,0.1);
+            --shadow-lg: 0 12px 36px rgba(0,0,0,0.15); --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        body {
+            font-family: "PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+            color: var(--text-dark); background: var(--bg-light); line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .top-bar { background: #1a1a1a; color: #ccc; font-size: 0.82rem; padding: 6px 0; position: relative; z-index: 1001; }
+        .top-bar .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .top-bar a { color: #ccc; text-decoration: none; margin-left: 1rem; transition: color 0.2s; }
+        .top-bar a:hover { color: #fff; }
+
+        .hero-header { background: var(--primary); padding: 0 1.5rem; position: relative; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .hero-header .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 100px; }
+        .header-logos { display: flex; align-items: center; gap: 0.8rem; flex-shrink: 0; }
+        .header-logos img { height: 44px; width: auto; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+        .hero-header h1 { font-family: "STXingkai","华文行楷","KaiTi","楷体",serif; font-weight: 700; font-size: clamp(1.4rem,3.5vw,2.4rem); color: #fff; text-align: center; line-height: 1.4; letter-spacing: 0.04em; text-shadow: 2px 2px 6px rgba(0,0,0,0.3),0 0 12px rgba(255,215,0,0.4); }
+        .mao-font { font-size: 1.2em; font-weight: 800; letter-spacing: 0.08em; text-shadow: 2px 2px 6px rgba(0,0,0,0.35),0 0 16px rgba(255,215,0,0.55); }
+
+        .main-nav { background: #fff; border-bottom: 2px solid #f0e0e0; position: sticky; top: 0; z-index: 999; box-shadow: var(--shadow-sm); }
+        .main-nav .w90 { max-width: 1300px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+        .main-nav a { display: block; padding: 1rem 1.8rem; text-decoration: none; color: var(--text-dark); font-weight: 600; font-size: 1rem; letter-spacing: 0.03em; transition: var(--transition); position: relative; white-space: nowrap; }
+        .main-nav a::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; transition: width 0.3s; }
+        .main-nav a:hover, .main-nav a.active { color: var(--primary); }
+        .main-nav a:hover::after, .main-nav a.active::after { width: 60%; }
+
+        .page-banner {
+            height: 25vh; min-height: 180px;
+            background: linear-gradient(135deg, #b71c1c 0%, #8b0000 100%);
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .page-banner::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.4); }
+        .page-banner .banner-title { position: relative; z-index: 1; color: #fff; font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,0.5); text-align: center; padding: 0 1rem; }
+
+        .main-area { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; display: flex; gap: 2rem; }
+        /* 侧边栏 */
+        .sidebar { width: 220px; flex-shrink: 0; }
+        .sidebar-card {
+            background: #fff; border-radius: var(--radius); padding: 1.5rem;
+            box-shadow: var(--shadow-sm); border: 1px solid #f5e5e5;
+            position: sticky; top: 80px;
+        }
+        .sidebar-card h3 {
+            color: var(--primary); font-size: 1.1rem; margin-bottom: 1rem;
+            padding-bottom: 0.8rem; border-bottom: 2px solid #f0e0e0; text-align: center;
+        }
+        .sidebar-card a {
+            display: block; padding: 0.8rem 1rem; text-decoration: none;
+            color: var(--text-dark); font-weight: 600; font-size: 0.95rem;
+            border-radius: 8px; transition: var(--transition); margin-bottom: 0.3rem;
+        }
+        .sidebar-card a:hover, .sidebar-card a.active {
+            background: var(--primary); color: #fff;
+        }
+
+        /* 主内容 */
+        .content { flex: 1; }
+        .news-list-card {
+            background: #fff; border-radius: var(--radius); padding: 2rem;
+            box-shadow: var(--shadow-sm); border: 1px solid #f5e5e5;
+        }
+        .news-item {
+            display: flex; gap: 1.2rem; padding: 1.2rem 0;
+            border-bottom: 1px solid #f0e0e0; transition: var(--transition); cursor: pointer;
+        }
+        .news-item:last-child { border-bottom: none; }
+        .news-item:hover { background: var(--bg-light); margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; border-radius: 8px; }
+        .news-date-box {
+            text-align: center; background: var(--bg-light); border-radius: 8px;
+            padding: 0.5rem 0.8rem; min-width: 55px; height: fit-content;
+        }
+        .news-date-box .day { font-size: 1.4rem; font-weight: 700; color: var(--primary); }
+        .news-date-box .month { font-size: 0.75rem; color: var(--text-gray); }
+        .news-info h4 { font-size: 1.05rem; color: var(--text-dark); margin-bottom: 0.4rem; line-height: 1.5; }
+        .news-info h4 a { text-decoration: none; color: inherit; transition: color 0.2s; }
+        .news-info h4 a:hover { color: var(--primary); }
+        .news-info .news-source {
+            display: inline-block; background: var(--bg-light); color: var(--primary);
+            padding: 0.15rem 0.6rem; border-radius: 4px; font-size: 0.72rem;
+            margin-bottom: 0.3rem; font-weight: 600; border: 1px solid #f0e0e0;
+        }
+        .news-info p { font-size: 0.88rem; color: var(--text-gray); line-height: 1.6; }
+        .back-link { display: inline-block; margin-top: 1rem; color: var(--primary); text-decoration: none; font-weight: 600; }
+        .back-link:hover { text-decoration: underline; }
+
+        .footer { background: #1a1a1a; color: #aaa; padding: 2rem 0 1.5rem; font-size: 0.88rem; margin-top: 2rem; }
+        .footer .w90 { max-width: 1300px; margin: 0 auto; padding: 0 1.5rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+        .footer a { color: #ccc; text-decoration: none; transition: color 0.2s; }
+        .footer a:hover { color: #fff; }
+        .footer .footer-logos img { height: 36px; opacity: 0.7; }
+        .footer-bottom { text-align: center; padding-top: 1.5rem; margin-top: 1.5rem; border-top: 1px solid #333; color: #777; font-size: 0.8rem; max-width: 1300px; margin-left: auto; margin-right: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+
+        .back-to-top {
+            position: fixed; bottom: 30px; right: 30px; width: 44px; height: 44px;
+            background: var(--primary); color: #fff; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            z-index: 999; opacity: 0; visibility: hidden; transition: var(--transition);
+            box-shadow: var(--shadow-md); font-size: 1.3rem;
+        }
+        .back-to-top.show { opacity: 1; visibility: visible; }
+
+        @media (max-width: 768px) {
+            .main-area { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .sidebar-card { position: static; }
+            .hero-header .w90 { flex-wrap: wrap; min-height: auto; padding: 1rem 0; }
+            .main-nav a { padding: 0.8rem 1rem; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="w90">
+            <span id="currentDate"></span>
+            <div>
+                <a href="#">English</a>
+                <a href="#">联系我们</a>
+                <a href="#">网站地图</a>
+            </div>
+        </div>
+    </div>
+
+    <header class="hero-header">
+        <div class="w90">
+            <div class="header-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+            <h1><span class="mao-font">示范的力量</span>——从全国488个民族团结示范区看中华民族共同体发展</h1>
+        </div>
+    </header>
+
+    <nav class="main-nav">
+        <div class="w90">
+            <a href="index.html">首页</a>
+            <a href="index.html#background">设立背景</a>
+            <a href="index.html#laws">法律法规</a>
+            <a href="index.html#data">数据清单</a>
+            <a href="index.html#news" class="active">相关新闻</a>
+            <a href="index.html#links">友情链接</a>
+        </div>
+    </nav>
+
+    <div class="page-banner">
+        <div class="banner-title">📺 媒体聚焦</div>
+    </div>
+
+    <div class="main-area">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-card">
+                <h3>📰 新闻导航</h3>
+                <a href="page_four_news.html">📋 相关新闻</a>
+                <a href="page_four_hotspot.html">🔥 热点关注</a>
+                <a href="page_four_focus.html" class="active">📺 媒体聚焦</a>
+            </div>
+        </div>
+
+        <!-- 主内容 -->
+        <div class="content">
+            <div class="news-list-card">
+                <!-- 媒体聚焦1：人民日报 -->
+                <div class="news-item external-news" data-url="https://www.12371.cn/2026/05/18/ARTI1779074888825261.shtml">
+                    <div class="news-date-box"><div class="day">18</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">人民日报：民族团结之花常开长盛——铸牢中华民族共同体意识的基层实践</a></h4>
+                        <span class="news-source">人民日报</span>
+                        <p>各地以铸牢中华民族共同体意识为主线，深化民族团结进步创建。从雪域高原到天山南北，从东北林海到西南边陲，中华民族共有精神家园建设扎实推进，各民族交往交流交融深度拓展。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦2：新华社 -->
+                <div class="news-item external-news" data-url="https://www.xinhuanet.com/politics/2026-05/18/c_1133541288.htm">
+                    <div class="news-date-box"><div class="day">18</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">新华社：携手共建中华民族共有精神家园——民族团结进步创建工作巡礼</a></h4>
+                        <span class="news-source">新华社</span>
+                        <p>新华社播发长篇通讯，全景式展现党的十八大以来民族团结进步创建工作的历史性成就。全国已累计命名488个示范区示范单位，"中华民族一家亲、同心共筑中国梦"成为时代强音。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦3：央视新闻 -->
+                <div class="news-item external-news" data-url="https://news.cctv.com/2026/05/17/ARTI1779074888825261.shtml">
+                    <div class="news-date-box"><div class="day">17</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">央视新闻：民族团结进步促进法即将施行 各地掀起学习宣传热潮</a></h4>
+                        <span class="news-source">央视新闻</span>
+                        <p>随着《中华人民共和国民族团结进步促进法》7月1日施行日期临近，全国各地掀起学习宣传热潮。央视记者走访多地，记录这部"民族团结进步领域第一部专门法律"的基层反响。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦4：光明日报 -->
+                <div class="news-item external-news" data-url="https://epaper.gmw.cn/gmrb/html/2026-05/18/nw.D110000gmrb_20260518_1-04.htm">
+                    <div class="news-date-box"><div class="day">18</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">光明日报：文化润心 团结筑梦——民族地区公共文化服务体系建设观察</a></h4>
+                        <span class="news-source">光明日报</span>
+                        <p>博物馆、纪念馆、文化馆成为民族团结进步教育的重要阵地。首都博物馆、中国文字博物馆、丽江古城博物院等近40个文化单位入选第十二批全国民族团结进步示范区示范单位。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦5：中国民族报 -->
+                <div class="news-item external-news" data-url="http://www.mzb.com.cn/html/report/2026/0518/4063815.html">
+                    <div class="news-date-box"><div class="day">18</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">中国民族报：从"示范点"到"示范带"——民族团结进步创建的升级之路</a></h4>
+                        <span class="news-source">中国民族报</span>
+                        <p>历经多批次创建命名，我国民族团结进步示范区示范单位已从零散的"示范点"发展为连点成片的"示范带"。西藏7个地市全部创建为全国示范地市，成为全域创建的典型代表。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦6：山西青年报 -->
+                <div class="news-item external-news" data-url="https://www.nuc.edu.cn/info/1355/48453.htm">
+                    <div class="news-date-box"><div class="day">06</div><div class="month">2026-02</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">山西青年报：中北大学"石榴花开"工作室入选全国民族团结进步示范单位</a></h4>
+                        <span class="news-source">山西青年报</span>
+                        <p>中北大学"石榴花开"工作室成功入选第十二批全国民族团结进步示范单位，成为山西省5个入选单位之一，也是全省教育系统唯一入选单位，为高校民族团结进步创建工作提供了"中北样本"。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦7：西藏日报 -->
+                <div class="news-item external-news" data-url="http://www.xizang.gov.cn/xwzx_406/bmkx/202605/t20260518_540572.html">
+                    <div class="news-date-box"><div class="day">18</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">西藏日报：石榴花开映雪域——西藏深入推进民族团结进步事业发展走深走实</a></h4>
+                        <span class="news-source">西藏日报</span>
+                        <p>西藏7个地市全部创建为全国民族团结进步示范地市，累计154个集体、204名个人荣获全国民族团结进步模范称号。"汉族离不开少数民族、少数民族离不开汉族、各少数民族之间也相互离不开"的思想深入人心。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦8：云南日报 -->
+                <div class="news-item external-news" data-url="https://mzzj.yn.gov.cn/html/2026/difangdongtai_0519/4063815.html">
+                    <div class="news-date-box"><div class="day">15</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">云南日报：大理州启动2026年铸牢中华民族共同体意识活动月</a></h4>
+                        <span class="news-source">云南日报</span>
+                        <p>大理白族自治州2026年铸牢中华民族共同体意识活动月正式启动。活动涵盖民族团结进步促进法宣讲、"石榴红"志愿服务、非遗文化展示等十余项内容，将铸牢中华民族共同体意识融入百姓日常生活。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦9：中国教育报 -->
+                <div class="news-item external-news" data-url="https://paper.jyb.cn/zgjyb/html/2026-05/18/content_771044.htm">
+                    <div class="news-date-box"><div class="day">18</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">中国教育报：把民族团结的种子播进孩子心田——全国学校民族团结进步教育综述</a></h4>
+                        <span class="news-source">中国教育报</span>
+                        <p>从幼儿园到大学，各级各类学校把铸牢中华民族共同体意识融入教育教学全过程。主题教育、研学实践、非遗体验……丰富多彩的活动让民族团结的种子在各族青少年心中生根发芽。</p>
+                    </div>
+                </div>
+                <!-- 媒体聚焦10：人民政协报 -->
+                <div class="news-item external-news" data-url="http://www.cppcc.gov.cn/zxww/2026/05/18/ARTI1779074888825261.shtml">
+                    <div class="news-date-box"><div class="day">18</div><div class="month">2026-05</div></div>
+                    <div class="news-info">
+                        <h4><a href="#">人民政协报：全国政协专题调研组赴新疆围绕"推进文化润疆"开展调研</a></h4>
+                        <span class="news-source">人民政协报</span>
+                        <p>调研组深入博物馆、大中小学、革命文物遗址等地，详细了解当地推进文化润疆、助力铸牢中华民族共同体意识的工作情况，为进一步做好新时代民族工作建言献策。</p>
+                    </div>
+                </div>
+                <a href="index.html#news" class="back-link">⬅ 返回主界面</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 外部链接跳转确认弹窗 -->
+    <div class="modal-overlay" id="exitModal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:10000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity 0.3s,visibility 0.3s;">
+        <div style="background:#fff;border-radius:16px;padding:2.5rem 2rem 2rem;width:90%;max-width:420px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.3);border-top:4px solid var(--primary);">
+            <span id="modalClose" style="position:absolute;top:12px;right:16px;font-size:1.5rem;color:#999;cursor:pointer;">&times;</span>
+            <div style="font-size:2.8rem;margin-bottom:0.8rem;">🔗</div>
+            <p>您即将离开本界面跳转至外部链接，<br>请问您是否跳转？</p>
+            <div style="display:flex;gap:1rem;justify-content:center;">
+                <button id="modalYes" style="padding:0.7rem 2rem;border-radius:8px;background:var(--primary);color:#fff;border:none;font-weight:600;cursor:pointer;">是</button>
+                <button id="modalNo" style="padding:0.7rem 2rem;border-radius:8px;background:#f0e0e0;border:none;cursor:pointer;">否</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="w90">
+            <div>
+                <p><strong>示范的力量——从488个民族团结示范区看中华民族共同体发展</strong></p>
+                <p>第十一届数据新闻大赛参赛作品 | 中北大学</p>
+                <p style="margin-top:0.5rem;">指导教师：任占文 | 团队成员：常文泽、杨明帆、郭博文</p>
+            </div>
+            <div class="footer-logos">
+                <img src="https://www.nuc.edu.cn/img/logo.png" alt="中北大学">
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 第十一届数据新闻大赛参赛作品 | 数据来源：公开新闻报道 | 仅供学术交流使用</p>
+        </div>
+    </footer>
+
+    <div class="back-to-top" id="backToTop">▲</div>
+
+    <script>
+        (function() {
+            const dateEl = document.getElementById('currentDate');
+            if (dateEl) {
+                const d = new Date();
+                const weekdays = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+                dateEl.textContent = `${d.getFullYear()}年${String(d.getMonth()+1).padStart(2,'0')}月${String(d.getDate()).padStart(2,'0')}日 ${weekdays[d.getDay()]}`;
+            }
+        })();
+
+        const backToTopBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => { backToTopBtn.classList.toggle('show', window.pageYOffset > 300); });
+        backToTopBtn.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+        // 弹窗确认
+        const exitModal = document.getElementById('exitModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalYes = document.getElementById('modalYes');
+        const modalNo = document.getElementById('modalNo');
+        let pendingUrl = '';
+        function showModal(url) { pendingUrl = url; exitModal.style.opacity = '1'; exitModal.style.visibility = 'visible'; }
+        function hideModal() { exitModal.style.opacity = '0'; exitModal.style.visibility = 'hidden'; pendingUrl = ''; }
+        document.querySelectorAll('.external-news').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                const url = this.getAttribute('data-url');
+                if (url) showModal(url);
+            });
+        });
+        modalYes.addEventListener('click', () => { if (pendingUrl) window.open(pendingUrl, '_blank'); hideModal(); });
+        modalNo.addEventListener('click', hideModal);
+        modalClose.addEventListener('click', hideModal);
+        exitModal.addEventListener('click', function(e) { if (e.target === exitModal) hideModal(); });
+    </script>
+</body>
+</html>
